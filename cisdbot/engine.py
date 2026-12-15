@@ -49,6 +49,13 @@ class Signal:
     crt_time: pd.Timestamp | None = None     # open time of the CRT range candle (C1)
     crt_high: float | None = None
     crt_low: float | None = None
+    # POI on the entry timeframe that the entry uses (Techriz: limit orders go on a POI, never on the
+    # HTF key level): 'cisd_ob' = the CISD block (liquidity-seeking candle open .. sweep extreme),
+    # 'ltf_fvg' = an unmitigated entry-timeframe FVG in the confirmation leg.
+    poi_kind: str | None = None
+    poi_top: float | None = None
+    poi_bottom: float | None = None
+    eq: float | None = None                  # equilibrium of the dealing range the key level was checked against
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -214,7 +221,9 @@ def _open_watch(ctx: _Ctx, res: CisdResult, d: int, lv: KeyLevel | None, k: int,
     return {"profile": ctx.profile.name, "direction": d, "level_kind": lv.kind if lv else "crt",
             "level_bottom": lv.bottom if lv else None, "level_top": lv.top if lv else None,
             "tap_time": ctx.ltf_open[k], "lsc_time": ctx.ltf_open[lsc], "sweep": res.extreme,
-            "confirm_close_beyond": float(trig), "cisd_tf": ctx.profile.cisd_tf, **extra}
+            "confirm_close_beyond": float(trig), "cisd_tf": ctx.profile.cisd_tf,
+            "poi_top": float(max(ctx.o[lsc], res.extreme)), "poi_bottom": float(min(ctx.o[lsc], res.extreme)),
+            **extra}
 
 
 # --------------------------------------------------------------------------------------------------
@@ -264,6 +273,16 @@ def _crt(ctx: _Ctx) -> EngineResult:
             if s.bias_mode == "structure_too" and ctx.bias_at(ctx.htf_ct, ctx.htf_bias, t_open) != d:
                 rejected.append(Rejected(name, t_open, d, kind, "against_structure"))
                 continue
+            eq = None
+            if s.crt_premium_discount and lv is not None:
+                upto = int(np.searchsorted(ctx.htf_ct, _t64(t_open), "right")) - 1
+                rng = dealing_range(htf, ctx.htf_swings, d, upto, known_by=t_open) if upto >= 0 else None
+                if rng is not None:
+                    eq = (rng[0] + rng[1]) / 2
+                    if (d == -1 and lv.mid < eq) or (d == 1 and lv.mid > eq):
+                        rejected.append(Rejected(name, t_open, d, kind,
+                                                 "not_in_premium" if d == -1 else "not_in_discount"))
+                        continue
             bottom = lv.bottom if lv else -np.inf
             top = lv.top if lv else np.inf
             # A swing point has no far side to close through; the CRT invalidation (C2 closing beyond
@@ -281,7 +300,7 @@ def _crt(ctx: _Ctx) -> EngineResult:
             if not res.ok:
                 if res.reason == "pending":
                     open_watch = _open_watch(ctx, res, d, lv, k, crt_target=c1l if d == -1 else c1h,
-                                             **crt_info)
+                                             eq=eq, **crt_info)
                 else:
                     rejected.append(Rejected(name, t_open, d, kind, res.reason))
                 continue
@@ -289,7 +308,7 @@ def _crt(ctx: _Ctx) -> EngineResult:
             swept = c1h if d == -1 else c1l
             sig = _plan_trade(ctx, res, d, k, kind, lv.meta.get("fvg_type", lv.kind) if lv else "crt",
                               bottom if lv else swept, top if lv else swept, room, rejected,
-                              model="crt", **crt_info)
+                              model="crt", eq=eq, **crt_info)
             if sig is not None:
                 signals.append(sig)
 
@@ -443,9 +462,13 @@ def _plan_trade(ctx: _Ctx, res: CisdResult, d: int, k: int, level_kind: str, lev
         tp, risk = fixed_r_target(d, e, sl, s.tp_r, ctx.spread)
         return risk > 0 and (room - tp) * d >= 0, tp
 
+    lsc = res.lsc_idx
+    cisd_ob = dict(poi_kind="cisd_ob", poi_top=float(max(o[lsc], res.extreme)),
+                   poi_bottom=float(min(o[lsc], res.extreme)))
     ok, tp = fits(price)
     if ok:
-        return Signal(entry_type="market", entry=float(price), tp=float(tp), rr=float(s.tp_r), **common)
+        return Signal(entry_type="market", entry=float(price), tp=float(tp), rr=float(s.tp_r),
+                      **cisd_ob, **common)
     if not s.allow_refined_entry:
         reject("no_room_for_3r")
         return None
@@ -461,20 +484,20 @@ def _plan_trade(ctx: _Ctx, res: CisdResult, d: int, k: int, level_kind: str, lev
         after = l[c3 + 1:j + 1] if d == 1 else h[c3 + 1:j + 1]
         if len(after) and ((after <= edge).any() if d == 1 else (after >= edge).any()):
             continue
-        entries.append(edge)
-    lsc = res.lsc_idx
+        entries.append((edge, dict(poi_kind="ltf_fvg", poi_top=float(g.top), poi_bottom=float(g.bottom))))
     if (c[lsc] - o[lsc]) * d < 0:
-        entries.append(o[lsc])
+        entries.append((o[lsc], cisd_ob))
     good = []
-    for e in entries:
+    for e, poi in entries:
         if (price - e) * d <= 0 or (e - sl) * d <= 0:
             continue
         ok, tp = fits(e)
         if ok:
-            good.append((e, tp))
+            good.append((e, tp, poi))
     if not good:
         reject("no_room_for_3r")
         return None
-    e, tp = max(good, key=lambda x: x[0] * d)   # the one price reaches first
+    e, tp, poi = max(good, key=lambda x: x[0] * d)   # the POI price reaches first
     expiry = t_sig + s.limit_expiry_bars * _TF_LENGTH[ctx.profile.cisd_tf]
-    return Signal(entry_type="limit", entry=float(e), tp=float(tp), rr=float(s.tp_r), expiry=expiry, **common)
+    return Signal(entry_type="limit", entry=float(e), tp=float(tp), rr=float(s.tp_r), expiry=expiry,
+                  **poi, **common)

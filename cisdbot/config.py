@@ -53,6 +53,9 @@ class Settings:
     model: str = "crt"
     crt_require_key_level: bool = True   # the sweep of C1 must also reach a fresh key level
     bias_mode: str = "crt"               # 'crt' = swept side decides; 'structure_too' = structure must agree
+    # Techriz: a valid key level sits in premium (sells) / discount (buys) of the swing dealing range.
+    # Allowed when no range is known yet.
+    crt_premium_discount: bool = True
 
     # Market structure (Arjo: a swing is a 3-candle pattern -> 1 candle each side)
     swing_left: int = 1

@@ -112,3 +112,46 @@ def test_structure_too_mode_only_keeps_signals_with_structure(base):
     assert "against_structure" in {r.reason for r in both.rejected}
     plain = generate_signals(base, PROFILES["H4"], s, PIP, SPREAD)
     assert "against_structure" not in {r.reason for r in plain.rejected}
+
+
+# ---- Key level vs POI (Techriz): premium/discount for key levels, every entry names its POI ----
+
+def test_market_signal_names_the_cisd_block_as_its_poi():
+    sg = run(c1(low=1.0950) + SWEEP_THEN_CISD).signals[0]
+    assert sg.poi_kind == "cisd_ob"
+    assert sg.poi_top == pytest.approx(1.1108)      # sweep extreme
+    assert sg.poi_bottom == pytest.approx(1.1088)   # open of the liquidity-seeking candle
+
+
+def test_limit_entry_sits_on_the_poi_edge():
+    sg = run(c1(low=1.1000) + SWEEP_THEN_CISD).signals[0]
+    assert sg.entry_type == "limit" and sg.poi_kind in {"cisd_ob", "ltf_fvg"}
+    assert sg.entry == pytest.approx(sg.poi_bottom)  # sells: the POI's lower (proximal) edge
+
+
+def _fake_range(direction_ok: bool):
+    def f(df, swings, direction, upto, known_by=None):
+        if direction_ok:
+            return (-200.0, -100.0) if direction == -1 else (100.0, 200.0)
+        return (100.0, 200.0) if direction == -1 else (-200.0, -100.0)
+    return f
+
+
+def test_key_level_on_wrong_side_of_equilibrium_is_rejected(base, monkeypatch):
+    import cisdbot.engine as eng
+    monkeypatch.setattr(eng, "dealing_range", _fake_range(direction_ok=False))
+    res = generate_signals(base, PROFILES["H4"], Settings(fvg_types=("perfect", "breakaway")), PIP, SPREAD)
+    assert res.signals == []
+    assert {"not_in_premium", "not_in_discount"} <= {r.reason for r in res.rejected}
+
+
+def test_equilibrium_is_recorded_and_no_range_allows_the_level(base, monkeypatch):
+    import cisdbot.engine as eng
+    s = Settings(fvg_types=("perfect", "breakaway"))
+    monkeypatch.setattr(eng, "dealing_range", _fake_range(direction_ok=True))
+    ok = generate_signals(base, PROFILES["H4"], s, PIP, SPREAD).signals
+    assert ok and all(sg.eq == pytest.approx(-150.0 if sg.direction == -1 else 150.0) for sg in ok)
+    monkeypatch.setattr(eng, "dealing_range", lambda *a, **k: None)
+    none = generate_signals(base, PROFILES["H4"], s, PIP, SPREAD).signals
+    off = generate_signals(base, PROFILES["H4"], s.with_(crt_premium_discount=False), PIP, SPREAD).signals
+    assert [x.time for x in none] == [x.time for x in off] and all(x.eq is None for x in none)
