@@ -1,4 +1,4 @@
-"""Command line: synth | download | backtest | signals.  Run ``python -m cisdbot <command> -h``."""
+"""Command line: synth | download | backtest | live.  Run ``python -m cisdbot <command> -h``."""
 from __future__ import annotations
 
 import argparse
@@ -116,42 +116,53 @@ def _plot_equity(trades: pd.DataFrame, s: Settings, path: Path) -> None:
     plt.close(fig)
 
 
-def cmd_signals(a) -> None:
-    from .engine import generate_signals
-    from .notify import format_signal, send_telegram
+def cmd_live(a) -> None:
+    """Write the dashboard snapshot (state.json + candles) and alert new signals on Telegram."""
+    from .live import complete_bars, new_signal_ids, write_snapshot
+    from .notify import format_row, send_telegram
 
     s = _settings(a.set)
     now = datetime.now(timezone.utc)
-    state_path = Path(a.state) if a.state else None
-    sent = set(json.loads(state_path.read_text())) if state_path and state_path.exists() else set()
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    found = 0
+    data = {}
     for sym in a.symbols:
         inst = _instrument(sym)
         if a.data:
             base = load_csv(a.data)
             now = base.index[-1].to_pydatetime() + timedelta(minutes=15)
         else:
-            base = fetch_dukascopy(inst.dukascopy_code, now - timedelta(days=a.lookback_days), now)
-        for name in a.profiles:
-            res = generate_signals(base, PROFILES[name], s, inst.pip, inst.spread_pips)
-            fresh = [g for g in res.signals if g.time >= pd.Timestamp(now) - pd.Timedelta(minutes=a.window_minutes)]
-            for g in fresh:
-                key = f"{inst.symbol}|{g.profile}|{g.time.isoformat()}|{g.direction}"
-                if key in sent:
-                    continue
-                text = format_signal(inst.symbol, g, inst.pip)
-                print(text, "\n")
-                if token and chat and not a.dry_run:
-                    send_telegram(token, chat, text)
-                sent.add(key)
-                found += 1
-            if res.open_watch:
-                print(f"[{inst.symbol} {name}] watching for CISD: {res.open_watch}")
-    if state_path:
-        state_path.parent.mkdir(parents=True, exist_ok=True)
-        state_path.write_text(json.dumps(sorted(sent)[-500:]))
-    print(f"{found} new signal(s) at {now:%Y-%m-%d %H:%M} UTC"
+            try:
+                base = fetch_dukascopy(inst.dukascopy_code, now - timedelta(days=a.lookback_days), now)
+            except Exception as e:  # one failing symbol must not stop the others
+                print(f"[{inst.symbol}] download failed: {e}")
+                data[inst.symbol] = None
+                continue
+        data[inst.symbol] = complete_bars(base, now)
+    state = write_snapshot(Path(a.out), data, a.profiles, s, now)
+
+    sent_path = Path(a.out) / "sent.json"
+    if a.sent_from and Path(a.sent_from).exists():
+        sent = set(json.loads(Path(a.sent_from).read_text()))
+    else:
+        sent = set()
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    fresh = new_signal_ids(state, sent, a.window_minutes, now)
+    for sg in fresh:
+        text = format_row(sg, INSTRUMENTS[sg["symbol"]].pip)
+        print(text, "\n")
+        if token and chat and not a.dry_run:
+            try:
+                send_telegram(token, chat, text)
+            except Exception as e:
+                print(f"Telegram failed: {e}")
+        sent.add(sg["id"])
+    sent_path.write_text(json.dumps(sorted(sent)[-1000:]))
+    for st in state["symbols"]:
+        if "error" in st:
+            print(f"{st['symbol']}: {st['error']}")
+            continue
+        print(f"{st['symbol']}: price {st['price']}, forming {len(st['forming'])}, "
+              f"signals (30 days) {len(st['signals'])}")
+    print(f"{len(fresh)} new signal(s) at {now:%Y-%m-%d %H:%M} UTC"
           + ("" if token and chat else " (Telegram not configured: printed only)"))
 
 
@@ -179,22 +190,23 @@ def main(argv: list[str] | None = None) -> None:
     q.add_argument("--spread", type=float, help="spread in pips (default: per instrument)")
     q.add_argument("--start")
     q.add_argument("--end")
-    q.add_argument("--set", nargs="*", help="override settings, e.g. min_rr=2.5 fvg_types=perfect,breakaway")
+    q.add_argument("--set", nargs="*", help="override settings, e.g. bias_mode=structure_too crt_require_key_level=false")
     q.add_argument("--out", default="results/latest")
     q.add_argument("--charts", type=int, default=0, help="draw this many sample trades (half wins, half losses)")
     q.set_defaults(fn=cmd_backtest)
 
-    q = sub.add_parser("signals", help="check for fresh signals and send them to Telegram")
-    q.add_argument("--symbols", nargs="+", default=["EURUSD"])
-    q.add_argument("--profiles", nargs="+", default=["H4"], choices=list(PROFILES))
-    q.add_argument("--lookback-days", type=int, default=400)
-    q.add_argument("--window-minutes", type=int, default=360,
-                   help="report signals confirmed within this many minutes (deduplicated via --state)")
-    q.add_argument("--state", default="state/sent.json")
-    q.add_argument("--data", help="use a CSV instead of downloading (testing)")
+    q = sub.add_parser("live", help="write the dashboard snapshot and alert new signals")
+    q.add_argument("--symbols", nargs="+", default=["EURUSD", "GBPUSD", "XAUUSD"])
+    q.add_argument("--profiles", nargs="+", default=["H4", "D1", "W1"], choices=list(PROFILES))
+    q.add_argument("--lookback-days", type=int, default=500)
+    q.add_argument("--window-minutes", type=int, default=180,
+                   help="alert signals confirmed within this many minutes (deduplicated via sent.json)")
+    q.add_argument("--out", default="live")
+    q.add_argument("--sent-from", help="previous sent.json (signals already alerted)")
+    q.add_argument("--data", help="use a CSV instead of downloading (testing; one symbol)")
     q.add_argument("--dry-run", action="store_true")
     q.add_argument("--set", nargs="*")
-    q.set_defaults(fn=cmd_signals)
+    q.set_defaults(fn=cmd_live)
 
     a = p.parse_args(argv)
     a.fn(a)

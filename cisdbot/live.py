@@ -1,0 +1,159 @@
+"""Live snapshot for the dashboard: run every profile on recent data and write JSON files.
+
+Writes into ``out``:
+- ``state.json``: generated time, and per symbol the last price, the current CRT range per profile, the
+  structure bias per timeframe, setups that are forming (swept, waiting for the CISD) and recent signals
+  with their status (worked out by the same simulator the backtest uses).
+- ``candles/<SYMBOL>_<tf>.json``: recent candles for the dashboard charts.
+"""
+from __future__ import annotations
+
+import json
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .backtest import simulate
+from .config import INSTRUMENTS, PROFILES, Settings
+from .data import resample_ohlc
+from .engine import EngineResult, Signal, generate_signals
+from .structure import find_swings, structure_bias
+
+CHART_TFS = ("15min", "1h", "4h", "1D", "1W")
+CHART_BARS = 400
+
+STATUS = {"tp": "won", "sl": "lost", "open_at_end": "open", "unfilled_at_end": "waiting_fill",
+          "expired": "expired", "cancelled_target_first": "cancelled", "skipped_busy": "skipped",
+          "no_data": "waiting_fill"}
+
+
+def complete_bars(base: pd.DataFrame, now: datetime) -> pd.DataFrame:
+    """Drop the M15 bar that is still forming."""
+    return base[base.index + pd.Timedelta("15min") <= pd.Timestamp(now)]
+
+
+def _ts(t) -> int | None:
+    if t is None or (isinstance(t, float) and math.isnan(t)) or pd.isna(t):
+        return None
+    return int(pd.Timestamp(t).timestamp())
+
+
+def _num(x):
+    if x is None:
+        return None
+    x = float(x)
+    return None if math.isnan(x) or math.isinf(x) else round(x, 6)
+
+
+def _signal_row(symbol: str, sig: Signal, trade: dict | None) -> dict:
+    status = STATUS.get(trade["outcome"], trade["outcome"]) if trade else "waiting_fill"
+    return {
+        "id": f"{symbol}|{sig.profile}|{sig.time.isoformat()}|{sig.direction}",
+        "symbol": symbol, "profile": sig.profile, "side": "BUY" if sig.direction == 1 else "SELL",
+        "time": _ts(sig.time), "entry_type": sig.entry_type, "entry": _num(sig.entry), "sl": _num(sig.sl),
+        "tp": _num(sig.tp), "rr": sig.rr, "level_kind": sig.level_kind, "level_bottom": _num(sig.level_bottom),
+        "level_top": _num(sig.level_top), "tap_time": _ts(sig.tap_time), "lsc_time": _ts(sig.lsc_time),
+        "sweep": _num(sig.sweep), "expiry": _ts(sig.expiry), "crt_time": _ts(sig.crt_time),
+        "crt_high": _num(sig.crt_high), "crt_low": _num(sig.crt_low), "status": status,
+        "fill": _num(trade.get("fill")) if trade else None, "fill_time": _ts(trade.get("fill_time")) if trade else None,
+        "exit": _num(trade.get("exit")) if trade else None, "exit_time": _ts(trade.get("exit_time")) if trade else None,
+        "r": _num(trade.get("r")) if trade else None,
+    }
+
+
+def _crt_now(base: pd.DataFrame, tf: str) -> dict | None:
+    """C1 = last closed candle, C2 = the candle forming now, and which side of C1 it has swept."""
+    df = resample_ohlc(base, tf)
+    if len(df) < 2:
+        return None
+    c1, c2 = df.iloc[-2], df.iloc[-1]
+    swept = [side for side, hit in (("high", c2["high"] > c1["high"]), ("low", c2["low"] < c1["low"])) if hit]
+    lean = {("high",): "SELL", ("low",): "BUY"}.get(tuple(swept))
+    return {"tf": tf, "c1_time": _ts(df.index[-2]), "c1_high": _num(c1["high"]), "c1_low": _num(c1["low"]),
+            "c1_mid": _num((c1["high"] + c1["low"]) / 2), "c2_time": _ts(df.index[-1]),
+            "c2_high": _num(c2["high"]), "c2_low": _num(c2["low"]), "swept": swept, "lean": lean}
+
+
+def _structure(base: pd.DataFrame, tf: str, s: Settings) -> int:
+    df = resample_ohlc(base, tf)
+    if len(df) < 5:
+        return 0
+    bias, _ = structure_bias(df, find_swings(df, s.swing_left, s.swing_right))
+    return int(bias[-1])
+
+
+def symbol_state(symbol: str, base: pd.DataFrame, profiles: list[str], s: Settings, now: datetime,
+                 history_days: int = 30) -> tuple[dict, list[dict]]:
+    inst = INSTRUMENTS[symbol]
+    spread = inst.spread_pips * inst.pip
+    since = pd.Timestamp(now) - pd.Timedelta(days=history_days)
+    signals, forming, crt = [], [], []
+    for name in profiles:
+        prof = PROFILES[name]
+        res: EngineResult = generate_signals(base, prof, s, inst.pip, inst.spread_pips)
+        trades = simulate(res.signals, base, s, spread)
+        recs = trades.to_dict("records") if len(trades) else []
+        by_time = {(r["time"], r["direction"]): r for r in recs}
+        for sig in res.signals:
+            if sig.time >= since:
+                signals.append(_signal_row(symbol, sig, by_time.get((sig.time, sig.direction))))
+        if res.open_watch:
+            w = res.open_watch
+            forming.append({"symbol": symbol, "profile": name, "side": "BUY" if w["direction"] == 1 else "SELL",
+                            "level_kind": w["level_kind"], "level_bottom": _num(w.get("level_bottom")),
+                            "level_top": _num(w.get("level_top")), "tap_time": _ts(w["tap_time"]),
+                            "lsc_time": _ts(w["lsc_time"]), "sweep": _num(w["sweep"]),
+                            "confirm_close_beyond": _num(w["confirm_close_beyond"]), "cisd_tf": w["cisd_tf"],
+                            "crt_time": _ts(w.get("crt_time")), "crt_high": _num(w.get("crt_high")),
+                            "crt_low": _num(w.get("crt_low")), "crt_target": _num(w.get("crt_target"))})
+        c = _crt_now(base, prof.key_tf)
+        if c:
+            crt.append({"profile": name, "entry_tf": prof.cisd_tf, **c})
+    state = {
+        "symbol": symbol, "pip": inst.pip, "last_bar": _ts(base.index[-1]), "price": _num(base["close"].iloc[-1]),
+        "structure": {tf: _structure(base, tf, s) for tf in ("4h", "1D", "1W")},
+        "crt": crt, "forming": forming, "signals": sorted(signals, key=lambda x: x["time"], reverse=True),
+    }
+    return state, signals
+
+
+def candles_json(base: pd.DataFrame, tf: str, bars: int = CHART_BARS) -> list[list]:
+    df = base if tf == "15min" else resample_ohlc(base, tf)
+    df = df.tail(bars)
+    return [[_ts(t), _num(o), _num(h), _num(l), _num(c)]
+            for t, o, h, l, c in zip(df.index, df["open"], df["high"], df["low"], df["close"])]
+
+
+def write_snapshot(out: Path, data: dict[str, pd.DataFrame], profiles: list[str], s: Settings,
+                   now: datetime) -> dict:
+    out = Path(out)
+    (out / "candles").mkdir(parents=True, exist_ok=True)
+    symbols = []
+    for sym, base in data.items():
+        if base is None or len(base) == 0:
+            symbols.append({"symbol": sym, "error": "no data"})
+            continue
+        st, _ = symbol_state(sym, base, profiles, s, now)
+        symbols.append(st)
+        for tf in CHART_TFS:
+            (out / "candles" / f"{sym}_{tf}.json").write_text(json.dumps(candles_json(base, tf)))
+    state = {"generated_at": int(now.timestamp()), "profiles": profiles,
+             "settings": {"model": s.model, "tp_r": s.tp_r, "crt_require_key_level": s.crt_require_key_level,
+                          "bias_mode": s.bias_mode},
+             "symbols": symbols}
+    (out / "state.json").write_text(json.dumps(state, indent=1))
+    return state
+
+
+def new_signal_ids(state: dict, sent: set[str], window_minutes: int, now: datetime) -> list[dict]:
+    """Signals confirmed recently and not alerted before (for Telegram)."""
+    cutoff = now.timestamp() - window_minutes * 60
+    fresh = []
+    for st in state["symbols"]:
+        for sg in st.get("signals", []):
+            if sg["time"] >= cutoff and sg["id"] not in sent:
+                fresh.append(sg)
+    return fresh

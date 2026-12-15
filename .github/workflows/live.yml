@@ -1,0 +1,49 @@
+name: live
+
+# Every hour (5 minutes past, Sunday-Friday UTC): download recent Dukascopy data, run the bot for
+# EURUSD, GBPUSD and XAUUSD on the H4, D1 and W1 profiles, and publish the snapshot the dashboard
+# reads to the 'live' branch (replaced on every run, so it never grows).
+# Telegram alerts are sent only if the TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets exist.
+# GitHub may start scheduled runs late, and pauses schedules in public repos after 60 days without
+# repository activity (re-enable on the Actions tab).
+on:
+  schedule:
+    - cron: "5 * * * 0-5"
+  workflow_dispatch:
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Previous alerts
+        run: |
+          git fetch --depth=1 origin live:refs/remotes/origin/live 2>/dev/null || true
+          git show origin/live:sent.json > "$RUNNER_TEMP/sent.json" 2>/dev/null || echo "[]" > "$RUNNER_TEMP/sent.json"
+      - name: Build snapshot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m cisdbot live --out out --sent-from "$RUNNER_TEMP/sent.json"
+      - name: Publish to the live branch
+        working-directory: out
+        run: |
+          git init -q -b live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "live snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live

@@ -32,36 +32,47 @@ The owner handed over the how (GitHub + Vercel); Claude picked A.
 
 ## Strategy changes
 
-### CRT bias (new module `cisdbot/crt.py`) — details are Claude's call
+### CRT model (new module `cisdbot/crt.py`) — revised after the owner asked for CRT to be studied
 
-For each candle `i` on a timeframe, compared with the candle before it (`i-1`, the range candle):
+The CRT model replaces the separate bias step. It is the strategy's entry model.
+Research and sources: `docs/research/crt-notes.md`.
 
-- **Bearish CRT:** `high[i] > high[i-1]` and `close[i]` back inside `i-1`'s range → bias bearish,
-  target `low[i-1]`.
-- **Bullish CRT:** `low[i] < low[i-1]` and `close[i]` back inside → bias bullish, target `high[i-1]`.
-- A candle that sweeps both sides, or sweeps and closes outside the range, makes no new CRT.
-- Known only at the close of candle `i` (no look-ahead).
-- A CRT bias stays active until its target is traded, price trades beyond the sweep extreme
-  (invalidated), or a newer opposite CRT forms. After that the bias is neutral: no trades.
-- **Which candle sets the bias:** each profile uses its bias timeframe:
-  H4 setups → D1 CRT, D1 setups → W1 CRT, W1 setups → W1 CRT.
+**Profiles** (owner's pairing; CRT, key levels and entry all on the same pair of timeframes):
 
-### Direction filter
+| Profile | CRT candles and key levels | Entry |
+|---|---|---|
+| H4 | 4-hour | 15-minute |
+| D1 | daily | 1-hour |
+| W1 | weekly | 4-hour |
 
-A setting `bias_mode`:
+**Rules for a sell** (a buy mirrors it):
 
-- `both` (default): CRT and the existing market-structure bias must agree.
-- `crt`: CRT only.
-- `structure`: today's behaviour.
+1. **Range candle (C1):** the last closed CRT-timeframe candle.
+2. **Tap:** C2 (the current candle) trades above C1's high and into a fresh bearish key level on
+   the CRT timeframe: an FVG, an order block, or a swing high. "Fresh" means not traded into
+   before C2 began.
+3. **Confirmation:** the existing CISD on the entry timeframe.
+4. **Cancelled if** C2 closes above C1's high before the CISD, or price closes above the key
+   level's top.
 
-The backtest compares all three. The owner picks with numbers.
+**Direction:** the side that was swept sets the direction.
+
+**Settings the backtest compares** (Claude's call, so the owner can choose with numbers):
+
+| Setting | Default | Alternative |
+|---|---|---|
+| `crt_require_key_level` | `true` | `false`: any sweep of C1 counts |
+| `bias_mode` | `crt` | `structure_too`: market-structure bias must also agree |
+
+The previous model (key-level tap with structure bias) stays available as `model=classic`, for
+comparison only.
 
 ### Fixed 3R target
 
 - **Stop and TP:** the stop is unchanged (CISD sweep extreme ± buffer). TP is placed so the trade
   makes exactly 3R after spread.
-- **Room check:** a trade is taken only if the 3R TP lies at or before the CRT target. This
-  replaces the "nearest unmitigated swing" target.
+- **Room check:** a trade is taken only if the 3R TP lies at or before the CRT target, i.e. the
+  opposite end of C1. (In `classic`, the nearest unmitigated swing is used instead.)
 - **Fallback entry:** if the market entry fails the room check, the existing refined-limit entry
   is tried, since its smaller risk gives a closer TP.
 - No partials, no breakeven, no trailing.
