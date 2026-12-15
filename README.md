@@ -1,33 +1,41 @@
 # CISD Signal Bot
 
-A forex signal bot built around one entry model: the **CISD confirmation entry** (change in state of
-delivery). It marks key levels (fair value gaps, order blocks, swing highs/lows) on a higher timeframe,
-waits for price to dig into one in the direction of the bias, then waits for the confirmation on the
-matching lower timeframe before giving a signal with entry, stop loss and target.
+A forex signal bot built on **Candle Range Theory (CRT) + the CISD confirmation entry**. On the
+4-hour, daily and weekly charts it treats the last closed candle (C1) as a range. When the next
+candle sweeps C1's high or low into a fresh key level (fair value gap, order block or swing point),
+it drops to the paired lower timeframe and waits for the CISD close. Then it gives a signal: entry,
+a stop beyond the sweep, and a take-profit of **exactly 3R**. If 3R doesn't fit inside C1's range,
+there's no trade.
 
-> **Status: research tool. Not proven profitable.** Backtest on years of real data, then demo-trade it,
+A live dashboard (hosted on Vercel, data refreshed hourly by GitHub Actions) shows every signal,
+including setups that are still forming.
+
+> **Status: front-testing tool. Not proven profitable.** Backtest on years of real data, then demo-trade it,
 > before risking money. Nothing here is financial advice.
 
 ## How it decides (short version)
 
 | Step | Rule |
 |---|---|
-| Bias | Candle **body close** beyond the latest swing high (bullish) or swing low (bearish). Wicks don't count. The bias timeframe must agree. |
-| Key levels | FVG (C2 closes beyond C1; only "perfect" FVGs by default), order block (last opposite candle before a break), old swing high/low. Buys only from discount (below 50% of the range), sells only from premium. |
-| Tap | First lower-timeframe candle that trades into an untouched key level. |
-| CISD | A candle body closes beyond the liquidity-seeking candle (the candle that dug into the level), or beyond the small swing inside the level. Cancelled if price closes through the level. |
+| Range (C1) | The last closed candle on the CRT timeframe. Its high and low are the liquidity. |
+| Sweep (C2) | The next candle trades beyond C1's high (sell idea) or low (buy idea) **and into a fresh key level** of the same direction on that timeframe. |
+| Key levels | FVG (C2 closes beyond C1; only "perfect" FVGs by default), order block (last opposite candle before a break), old swing high/low. "Fresh" = not traded into before C2 started. |
+| CISD | On the lower timeframe, a candle body closes beyond the candle that dug in (the liquidity-seeking candle), or beyond the small swing inside the move. |
+| Cancelled | C2 closes beyond the swept side before the CISD (a breakout, not a sweep), or price closes through an FVG/OB, or no CISD within 16 candles. |
 | Stop | Beyond the sweep wick, plus 1 pip. |
-| Target | Nearest untouched swing high/low on the key-level timeframe (draw on liquidity). |
-| Entry | Market if reward:risk ≥ 3 after spread; otherwise a limit at a small FVG / the candle open inside the move, if that gives ≥ 3; otherwise no trade. |
+| Take-profit | Exactly **3R** after spread, and only if it lies inside C1's range (the CRT target is the opposite end of C1). |
+| Entry | Market at the CISD close if 3R fits; otherwise a limit at a small FVG / the candle open inside the move (smaller risk, closer target) if that fits; otherwise no trade. |
 
-| Profile | Key levels | Confirmation | Bias must agree |
-|---|---|---|---|
-| H4 | H4 | M15 | D1 |
-| D1 | D1 | H1 | W1 |
-| W1 | W1 | H4 | W1 |
+| Profile | CRT candles + key levels | Entry (CISD) |
+|---|---|---|
+| H4 | 4-hour | 15-minute |
+| D1 | daily | 1-hour |
+| W1 | weekly | 4-hour |
 
-The full rule set and where each rule comes from: `docs/superpowers/specs/2026-12-15-cisd-signal-bot-design.md`.
-Source transcripts (Techriz, Arjo): `docs/research/`. Every open choice is a setting in `cisdbot/config.py`.
+Design and sources: `docs/superpowers/specs/2026-12-15-crt-3r-live-dashboard-design.md`,
+`docs/research/crt-notes.md` (CRT) and the other transcripts in `docs/research/` (Techriz, Arjo).
+Every open choice is a setting in `cisdbot/config.py`. The earlier model (key-level tap with
+market-structure bias) is still available for comparison with `--set model=classic`.
 
 ## Run it on your Mac
 
@@ -43,17 +51,19 @@ python -m cisdbot download --symbol EURUSD --start 2019-01-01 --end 2026-12-01 -
 python -m cisdbot backtest --data data/EURUSD_M15.csv --symbol EURUSD --profiles H4 D1 --out results/eurusd
 
 # Try a variation of a rule
-python -m cisdbot backtest --data data/EURUSD_M15.csv --profiles H4 --set cisd_trigger=open min_rr=2.5
+python -m cisdbot backtest --data data/EURUSD_M15.csv --profiles H4 --set bias_mode=structure_too
+python -m cisdbot backtest --data data/EURUSD_M15.csv --profiles H4 --set crt_require_key_level=false
 
-# 3. Check for live signals (prints; sends to Telegram if configured)
-python -m cisdbot signals --symbols EURUSD --profiles H4 --dry-run
+# 3. Live snapshot for the dashboard (downloads recent data; prints new signals)
+python -m cisdbot live --out live --dry-run
+# view it: cd web && python3 -m http.server, then open http://localhost:8000/?data=<folder served with CORS>
 ```
 
 Backtest output folder: `summary.json` (win rate, average R, profit factor, drawdown, per year),
 `trades.csv` (every trade), `rejected.csv` (every setup skipped and why), `equity.png`,
-and with `--charts 24` a `charts/` folder: one picture per sample trade showing the key level, bias,
-tap, liquidity-seeking candle, sweep, CISD close, entry, stop and target, so you can check the bot
-reads setups the way you would.
+and with `--charts 24` a `charts/` folder: one picture per sample trade. Top: the CRT range candle and
+key level. Bottom: the tap, the candle that dug in, the CISD close, entry, stop, take-profit and exit,
+plus a plain-English summary, so you can check the bot reads setups the way you would.
 
 ## Run it in the cloud (GitHub)
 
@@ -62,16 +72,31 @@ reads setups the way you would.
 3. **Backtests:** Actions tab → *backtest* → *Run workflow*. Pick symbol, dates, profiles. Results,
    including charts of 24 sample trades, are published to the `results` branch: open
    `https://github.com/<you>/<repo>/tree/results` and click the run's folder → `charts`.
-4. **Telegram signals:**
+4. **Live data (hourly):** `.github/workflows/live.yml` runs 5 minutes past every hour, Sunday–Friday
+   (UTC). It runs EURUSD, GBPUSD and XAUUSD on all three profiles and publishes `state.json` and
+   candle files to the `live` branch, replacing it each time so it never grows. Run it once by hand
+   from the Actions tab (*live* → *Run workflow*) so the dashboard has data straight away.
+5. **Dashboard:** the static site in `web/` is deployed by Vercel (project root `web`). It reads the
+   `live` branch directly from GitHub, so it doesn't need re-deploying when data changes. It shows:
+   - every market's CRT range for 4H, daily and weekly, and which side has been swept;
+   - setups that are **forming**: swept into a key level, waiting for the CISD close, with the exact
+     price a candle must close beyond;
+   - **live** signals: waiting for a limit fill, or in the trade;
+   - **closed** signals from the last 30 days.
+
+   Click any signal for a zoomable chart with the CRT timeframe and the entry timeframe.
+6. **Telegram alerts (optional):**
    - In Telegram, message `@BotFather`, send `/newbot`, and copy the token.
    - Send your new bot a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
    - In GitHub: Settings → Secrets and variables → Actions → add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
-   - Actions tab → *signals* → *Run workflow* to test. When you're ready, uncomment the `schedule:` lines in
-     `.github/workflows/signals.yml` to check every 15 minutes.
+   - The hourly job then sends each new signal once.
 
 Things to know about GitHub Actions (check GitHub's current docs; these change):
-scheduled runs can start late; private repositories get a limited number of free minutes per month
-(a 15-minute schedule uses a lot of them; public repositories are treated differently).
+- Scheduled runs can start late.
+- In public repositories, GitHub pauses scheduled workflows after 60 days without repository
+  activity. Re-enable them from the Actions tab.
+- An hourly check reports a 15-minute confirmation up to about an hour late, so price may have
+  moved by the time you see it. The dashboard shows when each signal was confirmed.
 
 ## Data sources
 

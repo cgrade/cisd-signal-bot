@@ -16,9 +16,9 @@ on:
         default: "2026-12-01"
       profiles:
         description: "Profiles, space separated (H4 D1 W1)"
-        default: "H4 D1"
+        default: "H4 D1 W1"
       settings:
-        description: "Optional overrides, space separated, e.g. min_rr=2.5 fvg_types=perfect,breakaway"
+        description: "Optional overrides, space separated, e.g. bias_mode=structure_too crt_require_key_level=false model=classic"
         default: ""
 
 permissions:

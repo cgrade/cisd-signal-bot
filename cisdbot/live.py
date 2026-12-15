@@ -23,7 +23,7 @@ from .engine import EngineResult, Signal, generate_signals
 from .structure import find_swings, structure_bias
 
 CHART_TFS = ("15min", "1h", "4h", "1D", "1W")
-CHART_BARS = 400
+CHART_BARS = {"15min": 2000, "1h": 1000, "4h": 600, "1D": 500, "1W": 200}
 
 STATUS = {"tp": "won", "sl": "lost", "open_at_end": "open", "unfilled_at_end": "waiting_fill",
           "expired": "expired", "cancelled_target_first": "cancelled", "skipped_busy": "skipped",
@@ -120,9 +120,9 @@ def symbol_state(symbol: str, base: pd.DataFrame, profiles: list[str], s: Settin
     return state, signals
 
 
-def candles_json(base: pd.DataFrame, tf: str, bars: int = CHART_BARS) -> list[list]:
+def candles_json(base: pd.DataFrame, tf: str, bars: int | None = None) -> list[list]:
     df = base if tf == "15min" else resample_ohlc(base, tf)
-    df = df.tail(bars)
+    df = df.tail(bars or CHART_BARS[tf])
     return [[_ts(t), _num(o), _num(h), _num(l), _num(c)]
             for t, o, h, l, c in zip(df.index, df["open"], df["high"], df["low"], df["close"])]
 
