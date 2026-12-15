@@ -63,5 +63,111 @@ def test_load_mt5_export_format(tmp_path):
     p.write_text("<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\n"
                  "2026.01.13\t22:00:00\t1.1\t1.2\t1.0\t1.15\t10\n"
                  "2026.01.13\t22:15:00\t1.15\t1.25\t1.1\t1.2\t12\n")
-    df = load_csv(p)
+    df = load_csv(p, server_tz="utc+0")
     assert len(df) == 2 and df["close"].tolist() == [1.15, 1.2]
+
+
+# ---- MetaTrader 5 exports (Symbols -> Bars -> Export): broker server time, spread in points ----
+import pytest  # noqa: E402
+
+from cisdbot.data import NY, load_mt5_csv, synthetic_m15  # noqa: E402
+
+
+def to_server(idx: pd.DatetimeIndex, tz: str) -> pd.DatetimeIndex:
+    if tz == "ny+7":
+        return idx.tz_convert(NY).tz_localize(None) + pd.Timedelta(hours=7)
+    return idx.tz_convert("UTC").tz_localize(None) + pd.Timedelta(hours=int(tz[3:] or 0))
+
+
+def write_mt5(path, df: pd.DataFrame, tz: str, spread_points=12, digits=5, seconds=True):
+    st = to_server(df.index, tz)
+    fmt = "%Y.%m.%d\t%H:%M:%S" if seconds else "%Y.%m.%d\t%H:%M"
+    lines = ["<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"]
+    sp = spread_points if np.ndim(spread_points) else [spread_points] * len(df)
+    for t, o, h, l, c, s in zip(st, df["open"], df["high"], df["low"], df["close"], sp):
+        lines.append(f"{t.strftime(fmt)}\t{o:.{digits}f}\t{h:.{digits}f}\t{l:.{digits}f}\t{c:.{digits}f}\t50\t0\t{s}")
+    path.write_text("\n".join(lines) + "\n")
+
+
+@pytest.fixture(scope="module")
+def weeks():
+    return synthetic_m15(start="2025-10-05 21:00", days=70, seed=3)   # spans the Nov US DST change
+
+
+@pytest.mark.parametrize("tz", ["ny+7", "utc+2", "utc+0", "utc+3"])
+def test_mt5_server_clock_is_detected_and_converted_to_utc(tmp_path, weeks, tz):
+    p = tmp_path / "x.csv"
+    write_mt5(p, weeks, tz)
+    df, info = load_mt5_csv(p)
+    assert info["server_tz"] == tz
+    assert (df.index == weeks.index).all()
+    assert np.allclose(df["close"], weeks["close"].round(5))
+
+
+def test_mt5_spread_points_become_price_units(tmp_path, weeks):
+    p = tmp_path / "x.csv"
+    write_mt5(p, weeks.iloc[:500], "ny+7", spread_points=12)
+    df, info = load_mt5_csv(p, server_tz="ny+7")
+    assert info["point"] == pytest.approx(0.00001)
+    assert df["spread"].iloc[0] == pytest.approx(0.00012)
+    assert info["median_spread"] == pytest.approx(0.00012)
+
+
+def test_mt5_m1_export_is_built_into_m15_bars(tmp_path):
+    idx = pd.date_range("2026-01-13 22:00", periods=30, freq="1min", tz="UTC")
+    px = 1.1 + np.arange(30) * 1e-5
+    m1 = make_frame(idx, px, px + 2e-5, px - 2e-5, px + 1e-5)
+    p = tmp_path / "m1.csv"
+    write_mt5(p, m1, "utc+0", seconds=False)
+    df, info = load_mt5_csv(p, server_tz="utc+0")
+    assert list(df.index) == [pd.Timestamp("2026-01-13 22:00", tz="UTC"), pd.Timestamp("2026-01-13 22:15", tz="UTC")]
+    assert df["open"].iloc[0] == pytest.approx(px[0]) and df["close"].iloc[0] == pytest.approx(px[14] + 1e-5)
+    assert df["high"].iloc[1] == pytest.approx(px[29] + 2e-5)
+    assert info["source_minutes"] == 1
+
+
+def test_mt5_bars_longer_than_15_minutes_are_refused(tmp_path):
+    idx = pd.date_range("2026-01-13 22:00", periods=10, freq="1h", tz="UTC")
+    p = tmp_path / "h1.csv"
+    write_mt5(p, make_frame(idx, [1.1] * 10, [1.2] * 10, [1.0] * 10, [1.1] * 10), "utc+0")
+    with pytest.raises(ValueError, match="M15 or shorter"):
+        load_mt5_csv(p, server_tz="utc+0")
+
+
+def test_mt5_clock_cannot_be_guessed_from_too_little_data(tmp_path):
+    idx = pd.date_range("2026-01-13 22:00", periods=40, freq="15min", tz="UTC")
+    p = tmp_path / "short.csv"
+    write_mt5(p, make_frame(idx, [1.1] * 40, [1.2] * 40, [1.0] * 40, [1.1] * 40), "utc+0")
+    with pytest.raises(ValueError, match="server_tz"):
+        load_mt5_csv(p)
+
+
+def test_load_csv_routes_mt5_files(tmp_path, weeks):
+    from cisdbot.data import load_csv
+    p = tmp_path / "x.csv"
+    write_mt5(p, weeks, "ny+7")
+    df = load_csv(p)
+    assert (df.index == weeks.index).all() and "spread" in df
+    assert df.attrs["mt5"]["server_tz"] == "ny+7"
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-8-sig"])
+def test_mt5_export_in_utf16_or_bom_utf8_is_read(tmp_path, weeks, encoding):
+    p = tmp_path / "x.csv"
+    write_mt5(p, weeks.iloc[:300], "ny+7")
+    q = tmp_path / "enc.csv"
+    q.write_text(p.read_text(), encoding=encoding)
+    df, info = load_mt5_csv(q, server_tz="ny+7")
+    assert (df.index == weeks.index[:300]).all() and info["point"] == pytest.approx(1e-5)
+
+
+def test_zipped_mt5_export_is_read(tmp_path, weeks):
+    import zipfile
+    p = tmp_path / "EURUSD_M15.csv"
+    write_mt5(p, weeks, "ny+7")
+    z = tmp_path / "EURUSD_M15.zip"
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as f:
+        f.write(p, p.name)
+    from cisdbot.data import load_csv
+    df = load_csv(z)
+    assert (df.index == weeks.index).all() and df.attrs["mt5"]["server_tz"] == "ny+7"

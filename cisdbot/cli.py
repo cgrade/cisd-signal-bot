@@ -64,8 +64,22 @@ def cmd_backtest(a) -> None:
 
     inst = _instrument(a.symbol)
     s = _settings(a.set)
-    spread_pips = a.spread if a.spread is not None else inst.spread_pips
-    base = load_csv(a.data)
+    base = load_csv(a.data, server_tz=a.server_tz)
+    mt5 = base.attrs.get("mt5")
+    if mt5:
+        print(f"MT5 export: server clock {mt5['server_tz']}"
+              + (f" (detected from {mt5['weeks_checked']} weekly opens, {mt5['detect_score']:.0%} match)"
+                 if mt5["detect_score"] is not None else " (as given)")
+              + f", {mt5['source_minutes']}-minute bars -> {mt5['bars']} M15 bars")
+    extra = (a.commission_pips or 0.0) * inst.pip
+    if a.spread is None and "spread" in base:
+        per_bar = True
+        spread_pips = float(base["spread"].median()) / inst.pip + (a.commission_pips or 0.0)
+        print(f"using the broker's recorded spread per bar (median {spread_pips:.2f} pips incl. "
+              f"{a.commission_pips or 0:g} commission)")
+    else:
+        per_bar = False
+        spread_pips = (a.spread if a.spread is not None else inst.spread_pips) + (a.commission_pips or 0.0)
     if a.start:
         base = base[base.index >= pd.Timestamp(a.start, tz="UTC")]
     if a.end:
@@ -75,9 +89,14 @@ def cmd_backtest(a) -> None:
         res = generate_signals(base, PROFILES[name], s, inst.pip, spread_pips)
         signals += res.signals
         rejected += res.rejected
-    trades = simulate(signals, base, s, spread_pips * inst.pip)
+    if per_bar:
+        trades = simulate(signals, base.assign(spread=base["spread"] + extra), s, None)
+    else:
+        trades = simulate(signals, base, s, spread_pips * inst.pip)
     summary = summarize(trades, s)
-    summary.update({"symbol": inst.symbol, "profiles": a.profiles, "spread_pips": spread_pips,
+    summary.update({"symbol": inst.symbol, "profiles": a.profiles, "spread_pips": round(spread_pips, 3),
+                    "spread_model": "per-bar (broker recorded)" if per_bar else "flat",
+                    "commission_pips": a.commission_pips or 0.0, "mt5": mt5,
                     "data": str(a.data), "from": str(base.index.min()), "to": str(base.index.max()),
                     "settings": {f.name: getattr(s, f.name) for f in fields(s)}})
     out = Path(a.out)
@@ -127,7 +146,7 @@ def cmd_live(a) -> None:
     for sym in a.symbols:
         inst = _instrument(sym)
         if a.data:
-            base = load_csv(a.data)
+            base = load_csv(a.data, server_tz=a.server_tz)
             now = base.index[-1].to_pydatetime() + timedelta(minutes=15)
         else:
             try:
@@ -187,7 +206,13 @@ def main(argv: list[str] | None = None) -> None:
     q.add_argument("--data", required=True)
     q.add_argument("--symbol", default="EURUSD")
     q.add_argument("--profiles", nargs="+", default=["H4"], choices=list(PROFILES))
-    q.add_argument("--spread", type=float, help="spread in pips (default: per instrument)")
+    q.add_argument("--spread", type=float,
+                   help="flat spread in pips (default: the file's per-bar SPREAD column if it has one, "
+                        "else the instrument default)")
+    q.add_argument("--commission-pips", type=float, default=0.0,
+                   help="extra round-trip cost in pips added to the spread (raw-spread accounts)")
+    q.add_argument("--server-tz", default="auto",
+                   help="MT5 exports only: broker server clock, 'auto' (default), 'ny+7' or e.g. 'utc+2'")
     q.add_argument("--start")
     q.add_argument("--end")
     q.add_argument("--set", nargs="*", help="override settings, e.g. bias_mode=structure_too crt_require_key_level=false")
@@ -204,6 +229,7 @@ def main(argv: list[str] | None = None) -> None:
     q.add_argument("--out", default="live")
     q.add_argument("--sent-from", help="previous sent.json (signals already alerted)")
     q.add_argument("--data", help="use a CSV instead of downloading (testing; one symbol)")
+    q.add_argument("--server-tz", default="auto", help="MT5 exports only: broker server clock")
     q.add_argument("--dry-run", action="store_true")
     q.add_argument("--set", nargs="*")
     q.set_defaults(fn=cmd_live)

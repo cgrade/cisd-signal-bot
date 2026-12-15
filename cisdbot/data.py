@@ -60,26 +60,155 @@ def resample_ohlc(df: pd.DataFrame, tf: str) -> pd.DataFrame:
     return out
 
 
-def load_csv(path: str | Path) -> pd.DataFrame:
+def _read_table(path: str | Path, **kw) -> pd.DataFrame:
+    """Read a delimited text file (comma, tab or semicolon), plain or zipped, in UTF-8 or UTF-16.
+
+    MetaTrader exports may be UTF-16 with a byte-order mark; we detect the BOM instead of assuming.
+    """
+    import io
+    import zipfile
+
+    data = Path(path).read_bytes()
+    if data[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            names = [n for n in z.namelist() if not n.endswith("/")]
+            if len(names) != 1:
+                raise ValueError(f"{path}: the zip must hold exactly one file, found {names}")
+            data = z.read(names[0])
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        text = data.decode("utf-16")
+    else:
+        text = data.decode("utf-8-sig")
+    return pd.read_csv(io.StringIO(text), sep=None, engine="python", **kw)
+
+
+def load_csv(path: str | Path, server_tz: str = "auto") -> pd.DataFrame:
     """Load OHLC bars from CSV.
 
-    Accepts a 'time'/'timestamp'/'datetime' column (UTC unless it carries an offset) or MT5 exports
-    with separate <DATE> and <TIME> columns (MT5 exports are in broker server time -- convert first).
+    Accepts a 'time'/'timestamp'/'datetime' column (UTC unless it carries an offset), or a MetaTrader 5
+    export with separate <DATE> and <TIME> columns. MT5 files are passed to :func:`load_mt5_csv`, which
+    converts broker server time to UTC; its report is kept in ``df.attrs["mt5"]``.
     """
-    raw = pd.read_csv(path, sep=None, engine="python")
+    raw = _read_table(path, nrows=1)
+    cols = {c.lower().strip("<>") for c in raw.columns}
+    if {"date", "time"} <= cols:
+        df, info = load_mt5_csv(path, server_tz=server_tz)
+        df.attrs["mt5"] = info
+        return df
+    raw = _read_table(path)
     cols = {c.lower().strip("<>"): c for c in raw.columns}
-    if "date" in cols and "time" in cols:
-        ts = pd.to_datetime(raw[cols["date"]].astype(str) + " " + raw[cols["time"]].astype(str))
-    else:
-        name = next((cols[k] for k in ("time", "timestamp", "datetime", "date") if k in cols), None)
-        if name is None:
-            raise ValueError("CSV needs a time/timestamp/datetime column")
-        ts = pd.to_datetime(raw[name], utc=True)
+    name = next((cols[k] for k in ("time", "timestamp", "datetime", "date") if k in cols), None)
+    if name is None:
+        raise ValueError("CSV needs a time/timestamp/datetime column")
+    ts = pd.to_datetime(raw[name], utc=True)
     frame = make_frame(
         ts, raw[cols["open"]], raw[cols["high"]], raw[cols["low"]], raw[cols["close"]]
     )
     frame = frame[~frame.index.duplicated(keep="last")].sort_index()
     return frame
+
+
+# ---- MetaTrader 5 exports ---------------------------------------------------------------------
+# MT5: Symbols (Ctrl+U) -> Bars -> pick symbol + timeframe + dates -> Request -> Export Bars.
+# Columns <DATE> <TIME> <OPEN> <HIGH> <LOW> <CLOSE> <TICKVOL> <VOL> <SPREAD>, tab separated, time = bar
+# open in the BROKER'S SERVER TIME, spread in points. Prices are Bid.
+
+MT5_SERVER_TZS = ("ny+7", "utc+0", "utc+2", "utc+3", "utc+1")
+_WEEK_GAP = pd.Timedelta(hours=40)
+
+
+def _server_to_utc(naive: pd.DatetimeIndex, tz: str) -> pd.DatetimeIndex:
+    """Convert naive broker server times to UTC.
+
+    ``ny+7``: New York time + 7h, i.e. UTC+2 in winter / UTC+3 in summer (the common "New York close"
+    server clock, where every day starts at 00:00 = 17:00 New York). ``utc+N`` / ``utc-N``: fixed offset.
+    """
+    tz = tz.lower().replace(" ", "")
+    if tz == "ny+7":
+        local = (naive - _SHIFT).tz_localize(NY, ambiguous=True, nonexistent="shift_forward")
+        return local.tz_convert("UTC")
+    if tz.startswith("utc") and (len(tz) == 3 or tz[3] in "+-"):
+        hours = float(tz[3:] or 0)
+        return (naive - pd.Timedelta(hours=hours)).tz_localize("UTC")
+    raise ValueError(f"unknown server_tz {tz!r}; use 'auto', 'ny+7' or a fixed offset like 'utc+2'")
+
+
+def detect_server_tz(naive: pd.DatetimeIndex) -> tuple[str, float, int]:
+    """Guess the server clock from the weekly open: the first bar after each weekend gap should be
+    Sunday 17:xx New York. Returns (best candidate, share of week opens it explains, weeks seen)."""
+    naive = naive.sort_values()
+    gaps = naive[1:] - naive[:-1]
+    opens = naive[1:][gaps >= _WEEK_GAP]
+    if len(opens) < 2:
+        return "", 0.0, len(opens)
+    best, best_score = "", -1.0
+    for tz in MT5_SERVER_TZS:
+        ny = _server_to_utc(pd.DatetimeIndex(opens), tz).tz_convert(NY)
+        score = float(((ny.day_of_week == 6) & (ny.hour == 17)).mean())
+        if score > best_score + 1e-9:
+            best, best_score = tz, score
+    return best, best_score, len(opens)
+
+
+def load_mt5_csv(path: str | Path, server_tz: str = "auto", point: float | None = None,
+                 min_score: float = 0.8) -> tuple[pd.DataFrame, dict]:
+    """Load a MetaTrader 5 bar export as UTC M15 bars.
+
+    * server time -> UTC: ``server_tz='auto'`` detects the clock from the weekly opens (needs at least
+      two weekends); pass e.g. ``'ny+7'`` or ``'utc+2'`` to set it.
+    * bars shorter than 15 minutes (M1, M5) are built into M15 bars; longer bars are refused because
+      the strategy needs M15 entries.
+    * the SPREAD column (points) becomes a ``spread`` column in price units, so the backtest can charge
+      the broker's recorded spread per bar. ``point`` defaults to 10**-(decimals in the price column).
+    """
+    raw = _read_table(path, dtype=str)
+    cols = {c.lower().strip("<>"): c for c in raw.columns}
+    for need in ("date", "time", "open", "high", "low", "close"):
+        if need not in cols:
+            raise ValueError(f"MT5 export is missing the <{need.upper()}> column")
+    stamp = raw[cols["date"]].str.strip() + " " + raw[cols["time"]].str.strip()
+    naive = pd.DatetimeIndex(pd.to_datetime(stamp, format="mixed", yearfirst=True))
+
+    score, weeks = None, None
+    if server_tz == "auto":
+        server_tz, score, weeks = detect_server_tz(naive)
+        if weeks < 2:
+            raise ValueError("cannot detect the broker's server clock: the file covers fewer than two "
+                             "weekends. Pass server_tz (e.g. --server-tz ny+7 or --server-tz utc+2).")
+        if score < min_score:
+            raise ValueError(f"cannot detect the broker's server clock (best guess {server_tz} explains "
+                             f"only {score:.0%} of {weeks} weekly opens). Pass server_tz, e.g. "
+                             "--server-tz ny+7 or --server-tz utc+2.")
+    utc = _server_to_utc(naive, server_tz)
+
+    if point is None:
+        dec = raw[cols["open"]].str.strip().str.partition(".")[2].str.len()
+        digits = int(dec.max()) if len(dec) else 5
+        point = 10.0 ** -digits
+    num = {k: pd.to_numeric(raw[cols[k]]).to_numpy(float) for k in ("open", "high", "low", "close")}
+    df = make_frame(utc, num["open"], num["high"], num["low"], num["close"])
+    if "spread" in cols:
+        df["spread"] = pd.to_numeric(raw[cols["spread"]]).to_numpy(float) * point
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+
+    steps = pd.Series(df.index[1:] - df.index[:-1])
+    steps = steps[steps <= pd.Timedelta("1h")]
+    minutes = int(steps.mode().iloc[0].total_seconds() // 60) if len(steps) else 15
+    if minutes > 15:
+        raise ValueError(f"MT5 export has {minutes}-minute bars; export M15 or shorter (M1/M5/M15).")
+    if minutes < 15:
+        if 15 % minutes:
+            raise ValueError(f"cannot build M15 bars from {minutes}-minute bars")
+        agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
+        if "spread" in df:
+            agg["spread"] = "max"          # conservative: the widest spread seen inside the 15 minutes
+        df = df.groupby(df.index.floor("15min")).agg(agg)
+        df.index.name = None
+
+    info = {"server_tz": server_tz, "detect_score": score, "weeks_checked": weeks, "point": point,
+            "source_minutes": minutes, "bars": int(len(df)),
+            "median_spread": float(df["spread"].median()) if "spread" in df and len(df) else None}
+    return df, info
 
 
 def save_csv(df: pd.DataFrame, path: str | Path) -> None:

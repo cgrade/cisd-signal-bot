@@ -13,10 +13,20 @@ from .config import Settings
 from .engine import Signal
 
 
-def simulate(signals: list[Signal], base: pd.DataFrame, settings: Settings, spread: float) -> pd.DataFrame:
+def simulate(signals: list[Signal], base: pd.DataFrame, settings: Settings,
+             spread: float | None = None) -> pd.DataFrame:
+    """Replay signals on M15 bid bars. ``spread`` (price units) is charged on every bar; with
+    ``spread=None`` the bars' own ``spread`` column is used (e.g. the broker's recorded spread from an
+    MT5 export)."""
     o, h, l, c = (base[k].to_numpy() for k in ("open", "high", "low", "close"))
     idx = base.index
     n = len(base)
+    if spread is None:
+        if "spread" not in base:
+            raise ValueError("no spread given and the bars have no spread column")
+        sp = np.nan_to_num(base["spread"].to_numpy(float), nan=float(base["spread"].median()))
+    else:
+        sp = np.full(n, float(spread))
     rows = []
     free_from = idx[0] - pd.Timedelta("1D") if n else None
 
@@ -31,16 +41,16 @@ def simulate(signals: list[Signal], base: pd.DataFrame, settings: Settings, spre
         fill_i = None
         if s.entry_type == "market":
             if i < n:
-                fill_i, fill = i, o[i] + (spread if d == 1 else 0.0)
+                fill_i, fill = i, o[i] + (sp[i] if d == 1 else 0.0)
         else:
             while i < n and idx[i] < s.expiry:
                 touched = (l[i] <= s.entry) if d == 1 else (h[i] >= s.entry)
                 if touched:
                     fill_i = i
                     px = min(o[i], s.entry) if d == 1 else max(o[i], s.entry)
-                    fill = px + (spread if d == 1 else 0.0)
+                    fill = px + (sp[i] if d == 1 else 0.0)
                     break
-                if (h[i] >= s.tp) if d == 1 else (l[i] + spread <= s.tp):
+                if (h[i] >= s.tp) if d == 1 else (l[i] + sp[i] <= s.tp):
                     rows.append({**row, "outcome": "cancelled_target_first"})
                     free_from = idx[i]
                     break
@@ -67,7 +77,7 @@ def simulate(signals: list[Signal], base: pd.DataFrame, settings: Settings, spre
                         outcome, exit_px, exit_i = "tp", max(o[k], s.tp) if k > fill_i else s.tp, k
                         break
             else:
-                ask_h, ask_l, ask_o = h[k] + spread, l[k] + spread, o[k] + spread
+                ask_h, ask_l, ask_o = h[k] + sp[k], l[k] + sp[k], o[k] + sp[k]
                 if ask_h >= s.sl:
                     outcome, exit_px, exit_i = "sl", max(ask_o, s.sl) if k > fill_i else s.sl, k
                     break
@@ -76,7 +86,7 @@ def simulate(signals: list[Signal], base: pd.DataFrame, settings: Settings, spre
                         outcome, exit_px, exit_i = "tp", min(ask_o, s.tp) if k > fill_i else s.tp, k
                         break
         if exit_px is None:
-            exit_px = c[n - 1] + (spread if d == -1 else 0.0)
+            exit_px = c[n - 1] + (sp[n - 1] if d == -1 else 0.0)
         risk = (fill - s.sl) * d
         r = (exit_px - fill) * d / risk if risk > 0 else np.nan
         rows.append({**row, "fill": fill, "fill_time": idx[fill_i], "exit": exit_px,

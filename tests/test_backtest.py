@@ -71,3 +71,25 @@ def test_summary_numbers():
     sm = summarize(tr, Settings())
     assert sm["trades"] == 2 and sm["wins"] == 1 and sm["win_rate"] == 0.5
     assert sm["final_equity"] < 10_000 * 1.01 ** 3.0 and sm["max_drawdown_pct"] > 0
+
+
+def test_per_bar_spread_column_is_used_when_no_flat_spread_given():
+    df = m15([(1.10, 1.105, 1.095, 1.10), (1.100, 1.101, 1.099, 1.100), (1.10, 1.131, 1.099, 1.13)])
+    df["spread"] = [0.0001, 0.0005, 0.0001]          # wide spread on the fill bar (e.g. rollover)
+    t = simulate([sig(t=T0 + pd.Timedelta("15min"))], df, Settings(), spread=None).iloc[0]
+    assert t["fill"] == pytest.approx(1.1005)         # entry pays the fill bar's 5-pip spread
+    assert t["outcome"] == "tp"
+
+
+def test_sell_exit_uses_that_bars_spread():
+    df = m15([(1.10, 1.101, 1.099, 1.10), (1.10, 1.1015, 1.099, 1.10)])
+    df["spread"] = [0.0001, 0.0006]
+    t = simulate([sig(-1, sl=1.102, tp=1.07)], df, Settings(), spread=None).iloc[0]
+    assert t["outcome"] == "sl"                        # bid high 1.1015 + 6 pips = ask 1.1021 >= stop
+
+
+def test_flat_spread_argument_overrides_column():
+    df = m15([(1.10, 1.101, 1.099, 1.10), (1.10, 1.1015, 1.099, 1.10)])
+    df["spread"] = [0.0001, 0.0006]
+    t = simulate([sig(-1, sl=1.102, tp=1.07)], df, Settings(), spread=0.0001).iloc[0]
+    assert t["outcome"] == "open_at_end"

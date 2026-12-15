@@ -101,12 +101,46 @@ Things to know about GitHub Actions (check GitHub's current docs; these change):
 - An hourly check reports a 15-minute confirmation up to about an hour late, so price may have
   moved by the time you see it. The dashboard shows when each signal was confirmed.
 
+## Backtest on your MT5 broker's data
+
+Use this to test the bot on the exact prices and spreads your own broker shows you.
+
+**1. Export from MetaTrader 5** (menu names are from MT5's desktop app; your version may differ slightly):
+1. Open **View → Symbols** (Ctrl+U) and go to the **Bars** tab.
+2. Pick the symbol (e.g. EURUSD), timeframe **M15** (M1 or M5 also work; H1 and above are refused),
+   and the widest date range your broker allows. Click **Request**.
+3. Click **Export Bars** and save the file, e.g. `EURUSD_M15.csv`.
+
+How far back the data goes depends on your broker. If you get less history than you asked for, your
+broker may not keep more M15 data; check the first date in the file.
+
+**2. Upload it to GitHub:** in the repo, open the `data/mt5` folder → **Add file → Upload files**.
+GitHub's website limits uploads to about 25 MB per file (check GitHub's docs; limits change). An 8-year M15
+file is usually smaller than that; if yours is bigger, zip it and upload the `.zip` instead.
+
+**3. Run it:** Actions → *backtest* → *Run workflow*. Set `data_file` to e.g. `data/mt5/EURUSD_M15.csv`,
+and `symbol` to match. Results go to the `results` branch as `EURUSD-mt5-runN`.
+
+What the importer does:
+- **Time zone.** MT5 writes times in your broker's *server* time, not UTC. The bot works out the server
+  clock from the weekly open (the market opens Sunday 17:00 New York). It knows "New York close" servers
+  (UTC+2 in winter, UTC+3 in summer: `ny+7`) and fixed offsets (`utc+0` … `utc+3`). If it can't tell, the
+  run stops and asks you to set `server_tz` yourself. Your broker's website or support can tell you its
+  server time zone.
+- **Spread.** MT5 records a spread (in points) for every bar. The backtest charges that recorded spread on
+  every entry and exit instead of a flat 1 pip. On a raw-spread account with a commission, add the
+  commission with `--commission-pips` on the command line (for example 0.7 for about $7 per round lot on EURUSD;
+  use your broker's real figure).
+- **Prices.** MT5 bars are Bid prices, the same as the Dukascopy data, so the rest of the bot is unchanged.
+
+On your Mac: `python -m cisdbot backtest --data ~/Downloads/EURUSD_M15.csv --profiles H4 D1 W1 --charts 24`.
+
 ## Data sources
 
 | Use | Source | Cost | Notes |
 |---|---|---|---|
 | History + recent bars | Dukascopy via `dukascopy-python` | Free, no key | Unofficial public chart feed; could change. Bid prices; spread is added in the backtest. |
-| Your own data | Any CSV (`time,open,high,low,close`) or MT5 export | — | MT5 exports are in broker server time; convert to UTC first. |
+| Your own data | Any CSV (`time,open,high,low,close`, UTC) or an MT5 bar export | — | MT5 server time is converted to UTC and the recorded spread is used. See the section above. |
 | Broker orders (later) | OANDA v20 practice API, or MT5 | Free demo | MT5's Python package is Windows-only, so it won't run on GitHub's Linux machines or a Mac. |
 
 ## Honest limits
@@ -114,5 +148,6 @@ Things to know about GitHub Actions (check GitHub's current docs; these change):
 - Rules come from YouTube teaching (auto-generated captions) turned into code. Some judgement calls
   were needed; they are listed in the design doc under "Decisions made by Claude".
 - Synthetic data in `cisdbot synth` is a random walk for testing the plumbing only. Its results mean nothing.
-- Backtests assume a fixed spread and no slippage beyond candle gaps; real fills will be worse.
+- Dukascopy backtests use a fixed spread; MT5 backtests use the broker's recorded spread per bar. Neither
+  models slippage beyond candle gaps, so real fills will be worse.
 - One position at a time per run; no break-even or partial profits yet.

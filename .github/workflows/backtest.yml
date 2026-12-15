@@ -1,7 +1,8 @@
 name: backtest
 
 # Run from the GitHub website: Actions tab -> backtest -> "Run workflow".
-# Downloads free Dukascopy M15 data, runs the backtest, and attaches the results as a downloadable artifact.
+# Uses free Dukascopy M15 data, or your own MetaTrader 5 export (set "data_file"), runs the backtest,
+# publishes the results to the 'results' branch and attaches them as a downloadable artifact.
 on:
   workflow_dispatch:
     inputs:
@@ -20,6 +21,12 @@ on:
       settings:
         description: "Optional overrides, space separated, e.g. bias_mode=structure_too crt_require_key_level=false model=classic"
         default: ""
+      data_file:
+        description: "Optional: your MT5 export in this repo, e.g. data/mt5/EURUSD_M15.csv (empty = download Dukascopy)"
+        default: ""
+      server_tz:
+        description: "MT5 server clock: auto, ny+7 (UTC+2 winter / UTC+3 summer) or e.g. utc+2"
+        default: "auto"
 
 permissions:
   contents: write   # to publish results to the 'results' branch
@@ -36,26 +43,36 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Cache price data
+        if: inputs.data_file == ''
         uses: actions/cache@v4
         with:
           path: data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv
           key: data-${{ inputs.symbol }}-${{ inputs.start }}-${{ inputs.end }}
       - name: Download data (free Dukascopy feed)
+        if: inputs.data_file == ''
         run: |
           f="data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv"
           [ -s "$f" ] || python -m cisdbot download --symbol "${{ inputs.symbol }}" \
             --start "${{ inputs.start }}" --end "${{ inputs.end }}" --out "$f"
       - name: Backtest
+        env:
+          DATA_FILE: ${{ inputs.data_file }}
         run: |
-          python -m cisdbot backtest \
-            --data "data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv" \
+          set -o pipefail
+          if [ -n "$DATA_FILE" ]; then
+            [ -f "$DATA_FILE" ] || { echo "data_file '$DATA_FILE' is not in the repo"; exit 1; }
+            f="$DATA_FILE"; extra=(--server-tz "${{ inputs.server_tz }}" --start "${{ inputs.start }}" --end "${{ inputs.end }}")
+          else
+            f="data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv"; extra=()
+          fi
+          python -m cisdbot backtest --data "$f" "${extra[@]}" \
             --symbol "${{ inputs.symbol }}" --profiles ${{ inputs.profiles }} \
             --out "results/${{ inputs.symbol }}" --charts 24 \
             ${{ inputs.settings != '' && format('--set {0}', inputs.settings) || '' }} | tee summary.txt
           cat summary.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Publish results to the 'results' branch (browse on github.com)
         run: |
-          dest="${{ inputs.symbol }}-run${{ github.run_number }}"
+          dest="${{ inputs.symbol }}${{ inputs.data_file != '' && '-mt5' || '' }}-run${{ github.run_number }}"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch --depth=1 origin results; then
