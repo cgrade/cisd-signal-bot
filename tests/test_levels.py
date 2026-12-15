@@ -52,3 +52,32 @@ def test_swing_levels_lows_are_buy_levels_highs_are_sell_levels():
     df = bars([(1, 2, 0.5, 1.5), (1.5, 3, 1, 2), (2, 2.5, 0.2, 0.4), (0.4, 1, 0.3, 0.8)])
     lv = swing_levels(find_swings(df))
     assert {(x.direction, x.bottom, x.top) for x in lv} == {(-1, 3, 3), (1, 0.2, 0.2)}
+
+
+# ---- Morning Star order block (Techriz: source, liquidity clear, engulf) ----
+from cisdbot.levels import find_morning_star_obs  # noqa: E402
+
+
+def test_morning_star_bullish():
+    df = bars([(1.10, 1.101, 1.088, 1.090),   # source: down close
+               (1.090, 1.093, 1.085, 1.092),  # clears the source low, closes back inside
+               (1.092, 1.106, 1.091, 1.105)])  # engulf: closes above the source open
+    (ob,) = find_morning_star_obs(df)
+    assert (ob.kind, ob.direction, ob.bottom, ob.top) == ("ms_ob", 1, 1.085, 1.10)
+    assert ob.known_at == df["close_time"].iloc[2]
+    assert ob.meta["entry_ref"] == 1.10
+
+
+def test_morning_star_needs_sweep_of_source_low():
+    df = bars([(1.10, 1.101, 1.088, 1.090),
+               (1.090, 1.093, 1.089, 1.092),   # does not trade below 1.088
+               (1.092, 1.106, 1.091, 1.105)])
+    assert find_morning_star_obs(df) == []
+
+
+def test_morning_star_bearish_mirror():
+    df = bars([(1.10, 1.112, 1.099, 1.110),   # source: up close
+               (1.110, 1.115, 1.107, 1.108),  # takes the source high
+               (1.108, 1.109, 1.094, 1.095)])  # closes below the source open
+    (ob,) = find_morning_star_obs(df)
+    assert (ob.direction, ob.bottom, ob.top) == (-1, 1.10, 1.115)

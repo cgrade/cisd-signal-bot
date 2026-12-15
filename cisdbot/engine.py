@@ -20,7 +20,7 @@ import pandas as pd
 from .cisd import CisdResult, watch_cisd
 from .config import Profile, Settings
 from .data import resample_ohlc, _TF_LENGTH
-from .levels import PRIORITY, KeyLevel, find_fvgs, find_order_blocks, swing_levels
+from .levels import PRIORITY, KeyLevel, find_fvgs, find_morning_star_obs, find_order_blocks, swing_levels
 from .structure import Swing, dealing_range, find_swings, structure_bias
 
 
@@ -155,6 +155,8 @@ def _prepare(base: pd.DataFrame, profile: Profile, s: Settings, pip: float, spre
         levels += [g for g in find_fvgs(htf, s.fvg_rejection_ratio) if g.meta["fvg_type"] in s.fvg_types]
     if s.use_order_blocks:
         levels += find_order_blocks(htf, htf_breaks)
+    if s.use_morning_star:
+        levels += find_morning_star_obs(htf)
     if s.use_swing_levels:
         levels += swing_levels(htf_swings)
 

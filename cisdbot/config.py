@@ -64,6 +64,7 @@ class Settings:
     use_fvg: bool = True
     use_order_blocks: bool = True
     use_swing_levels: bool = True
+    use_morning_star: bool = True        # Techriz Morning Star OB (source, liquidity clear, engulf)
     fvg_types: tuple[str, ...] = ("perfect",)   # any of: perfect, breakaway, rejection
     fvg_rejection_ratio: float = 0.25
 

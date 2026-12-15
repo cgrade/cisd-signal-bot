@@ -14,7 +14,7 @@ from .structure import Break, Swing
 
 @dataclass
 class KeyLevel:
-    kind: str                 # 'fvg', 'ob' or 'swing'
+    kind: str                 # 'fvg', 'ob', 'ms_ob' (Morning Star OB) or 'swing'
     direction: int            # +1 buy level, -1 sell level
     bottom: float
     top: float
@@ -27,7 +27,7 @@ class KeyLevel:
         return (self.bottom + self.top) / 2
 
 
-PRIORITY = {"fvg": 0, "ob": 1, "swing": 2}  # original spec: FVG > OB > old highs/lows
+PRIORITY = {"fvg": 0, "ob": 1, "ms_ob": 1, "swing": 2}  # original spec: FVG > OB > old highs/lows
 
 
 def find_fvgs(df: pd.DataFrame, rejection_ratio: float = 0.25) -> list[KeyLevel]:
@@ -96,3 +96,31 @@ def swing_levels(swings: list[Swing]) -> list[KeyLevel]:
                  {"term": s.term, "i": s.i})
         for s in swings
     ]
+
+
+def find_morning_star_obs(df: pd.DataFrame, max_span: int = 4) -> list[KeyLevel]:
+    """Morning Star order block (Techriz, docs/research/techriz-keylevels-notes.md section 4).
+
+    Bullish: a down-close *source* candle i; the first candle e in i+1..i+max_span that closes above
+    open[i] is the *engulf*; some candle in i+1..e must trade below low[i] (the liquidity clear, which
+    may be the engulf itself). Zone = [lowest low of i..e, open[i]]; entry reference = open[i].
+    Known at the engulf candle's close. Bearish mirrors.
+    """
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    ct = df["close_time"].to_numpy()
+    out: list[KeyLevel] = []
+    n = len(df)
+    for i in range(n - 1):
+        d = 1 if c[i] < o[i] else -1 if c[i] > o[i] else 0
+        if d == 0:
+            continue
+        for e in range(i + 1, min(i + max_span, n - 1) + 1):
+            if (c[e] - o[i]) * d > 0:
+                if d == 1 and l[i + 1:e + 1].min() < l[i]:
+                    out.append(KeyLevel("ms_ob", 1, float(l[i:e + 1].min()), float(o[i]), df.index[i],
+                                        pd.Timestamp(ct[e]), {"i": i, "engulf_i": e, "entry_ref": float(o[i])}))
+                elif d == -1 and h[i + 1:e + 1].max() > h[i]:
+                    out.append(KeyLevel("ms_ob", -1, float(o[i]), float(h[i:e + 1].max()), df.index[i],
+                                        pd.Timestamp(ct[e]), {"i": i, "engulf_i": e, "entry_ref": float(o[i])}))
+                break
+    return out
