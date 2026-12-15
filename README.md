@@ -19,12 +19,13 @@ including setups that are still forming.
 |---|---|
 | Range (C1) | The last closed candle on the CRT timeframe. Its high and low are the liquidity. |
 | Sweep (C2) | The next candle trades beyond C1's high (sell idea) or low (buy idea) **and into a fresh key level** of the same direction on that timeframe. |
-| Key levels | FVG (C2 closes beyond C1; only "perfect" FVGs by default), order block (last opposite candle before a break), old swing high/low. "Fresh" = not traded into before C2 started. |
+| Key levels | Higher-timeframe **reference areas** (no orders are ever placed on them): FVG (only "perfect" FVGs by default), order block (last opposite candle before a break), Morning Star order block (source candle → a candle clears its low/high → a candle closes beyond its open), old swing high/low. Priority when they overlap: FVG, then OB, then old high/low. |
+| Valid key level | Fresh (not traded into since it formed = unmitigated), and on the right side of the 50% line of the swing dealing range: premium for sells, discount for buys. Allowed when no range is known yet. |
 | CISD | On the lower timeframe, a candle body closes beyond the candle that dug in (the liquidity-seeking candle), or beyond the small swing inside the move. |
 | Cancelled | C2 closes beyond the swept side before the CISD (a breakout, not a sweep), or price closes through an FVG/OB, or no CISD within 16 candles. |
 | Stop | Beyond the sweep wick, plus 1 pip. |
 | Take-profit | Exactly **3R** after spread, and only if it lies inside C1's range (the CRT target is the opposite end of C1). |
-| Entry | Market at the CISD close if 3R fits; otherwise a limit at a small FVG / the candle open inside the move (smaller risk, closer target) if that fits; otherwise no trade. |
+| Entry (POI) | The entry always sits on a lower-timeframe **POI**: the CISD block (the candle that dug in, from its open to the sweep: a minor order block) or an unmitigated entry-timeframe FVG in the move. Market at the CISD close if 3R fits; otherwise a limit on the POI edge price reaches first, if 3R fits from there; otherwise no trade. |
 
 | Profile | CRT candles + key levels | Entry (CISD) |
 |---|---|---|
@@ -33,7 +34,9 @@ including setups that are still forming.
 | W1 | weekly | 4-hour |
 
 Design and sources: `docs/superpowers/specs/2026-12-15-crt-3r-live-dashboard-design.md`,
-`docs/research/crt-notes.md` (CRT) and the other transcripts in `docs/research/` (Techriz, Arjo).
+`docs/superpowers/specs/2026-12-15-keylevel-poi-dashboard-design.md`, `docs/research/crt-notes.md` (CRT),
+`docs/research/techriz-keylevels-notes.md` (key level vs POI, order blocks) and the other transcripts in
+`docs/research/` (Techriz, Arjo).
 Every open choice is a setting in `cisdbot/config.py`. The earlier model (key-level tap with
 market-structure bias) is still available for comparison with `--set model=classic`.
 
@@ -77,14 +80,14 @@ plus a plain-English summary, so you can check the bot reads setups the way you 
    candle files to the `live` branch, replacing it each time so it never grows. Run it once by hand
    from the Actions tab (*live* → *Run workflow*) so the dashboard has data straight away.
 5. **Dashboard:** the static site in `web/` is deployed by Vercel (project root `web`). It reads the
-   `live` branch directly from GitHub, so it doesn't need re-deploying when data changes. It shows:
-   - every market's CRT range for 4H, daily and weekly, and which side has been swept;
-   - setups that are **forming**: swept into a key level, waiting for the CISD close, with the exact
-     price a candle must close beyond;
-   - **live** signals: waiting for a limit fill, or in the trade;
-   - **closed** signals from the last 30 days.
-
-   Click any signal for a zoomable chart with the CRT timeframe and the entry timeframe.
+   `live` branch directly from GitHub, so it doesn't need re-deploying when data changes. One screen:
+   - a market strip: price, structure on 4H/daily/weekly, and which side of each CRT range is swept;
+   - a setup list with **Forming** / **Live** / **Closed** tabs and a market filter;
+   - a large chart of the selected setup on its key timeframe or its entry timeframe. The key level
+     is the amber band (reference only), the POI the blue band (where an order may sit), C1 the grey
+     box, plus entry, stop, take-profit and the 50% line;
+   - "Why this setup": a checklist (CRT sweep, key level, premium/discount, CISD, 3R fits), and the
+     trade card (entry, POI, stop, target, risk in pips, status, result).
 6. **Telegram alerts (optional):**
    - In Telegram, message `@BotFather`, send `/newbot`, and copy the token.
    - Send your new bot a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
