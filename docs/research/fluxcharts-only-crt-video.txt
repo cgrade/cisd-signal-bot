@@ -1,0 +1,66 @@
+Source: https://www.youtube.com/watch?v=aGa6M83u014 (auto-generated captions)
+
+One candle. It's high, it's low, and the candle that comes right after it, that's all you need to read this trade. No trend lines, no oscillators, no 10 indicators fighting each other on your screen.
+This is a CRT setup, short for candle range theory. And once you see it, you'll start spotting it on every chart you open. But there's one detail that decides whether it's a winning trade or a trap.
+Most traders get it backwards, and it's the reason they keep buying right before price falls through the floor. So in today's video, we'll show you how to trade candle range theory in four simple
+steps. First, the exact rules. Then a free indicator that finds these setups for you automatically. After that, a real back test across multiple markets. Finally, a simple way to filter out most of
+the losing trades before you ever take them. Firstly, what is candle range theory? Look at this daily candle. Now drop down to the 1 hour chart. That wick at the top, it's the swing high. And the wick
+at the bottom is the swing low. One candle is an entire range. And the edges of that range are where the liquidity sits. Take this first candle. Its high is the candle range high or CRH. Its low is
+the candle range low or CRL. Above the high sit buy stops from traders who went short. Below the low sit sell stops from traders who went long. Thousands of orders stacked in the exact same place. And
+here's why that matters. Big players can't just click buy on a massive position. They need someone on the other side selling to them. And where is the easiest place to find a lot of sellers at once?
+Right below the low, where all those sell stops get triggered at the same time. So price doesn't go there by accident. It goes there to fill orders. Now comes the second candle. Pushes below the low,
+triggers those stops [music] and grabs that liquidity. That's the sweep. And this is where most traders jump in. They see the low get and they buy right away. But here's the detail we mentioned at the
+start. The sweep alone means nothing. The sweep gets your attention. Close gives you the trade. On the left, the second candle sweeps the low and then closes back inside the range. That tells you the
+breakdown failed. Sellers pushed and buyers took it straight back. So this is a valid setup and the target becomes the other side of the range. On the right, the second candle sweeps the low and
+closes below it. That's not a sweep anymore. That's a real breakdown. So the setup is invalid and there's no trade. It was the same sweep but with a completely different outcome. And the only thing
+that changed is where the candle closed. For a sell, just flip it. The second candle sweeps the high, closes back inside and the target is the low. Now there's one more thing most CRT videos skip.
+[music] Which candle do you actually use as the range? Because if every candle counts, you'll see CRT setups everywhere and most of them lead nowhere. A small, quiet candle doesn't hold much
+liquidity. Nobody cares about its higher low, so when price sweeps it, nothing happens. The ranges that matter come from higher time frame candles that stand out. Big candles [music] where a lot of
+traders got involved and a lot of stops got left behind. On paper, this sounds simple, but finding those candles, waiting for the sweep and planning the entry on every chart live, that's where it gets
+hard. So we automated all of it in [music] one indicator and it's 100% free. We'll show you exactly which one in a moment, but first watch what it does. It works in three steps and each step has one
+job. Step one, location. The indicator looks at a higher time frame and compares every candle [music] to the ATR, the average size of a candle in that market. If a candle is clearly bigger than
+average, it becomes a CRT range. If it's just a normal everyday candle, it gets ignored. Step two, the sweep. It waits for price to run the high or the low of that range. And step three, confirmation.
+And this is the part that surprises most people. It does not enter on the sweep. It waits for price to prove the reversal first with a fair value gap or an order block forming in the opposite
+direction. Sweep the low and it needs a bullish one before a buy. Sweep the high and it needs a bearish one before a sell. Without confirmation, there's no trade. Once all three line up, the entry,
+the stop loss, and the take profit are plotted directly on your chart. So by the time a signal appears, [music] the hard work is already done. You're not analyzing the chart from scratch. You're just
+deciding whether to execute. This indicator is called Candle Range Theory by Flux Charts. Open Trading View, go to Indicators, search for Candle Range Theory, and pick the one by Flux Charts. There's
+also a direct link in the description. All right, let's see it in action. And to make sure there's no hindsight, we'll go through these candle by candle. Here's gold on the 15-minute chart. A big
+4-hour candle closes and the indicator marks its range automatically. Now we wait. Price drifts around inside the range. Nothing to do yet. Then it drops below the low. On a normal chart, this looks
+like the start of a breakdown. Sellers pile in and their stops sit just above. But price doesn't stay down there. Buyers step in aggressively and form a bullish order block. That's the confirmation we
+were waiting for. The indicator plots a buy signal, stop loss below the sweep, take profit already projected above, and price runs straight back through the range and hits the target. Now the
+opposite. Another big candle, another range. This time, price spikes above the high, trapping breakout buyers who expected continuation. Sellers take control and leave a bearish fair value gap behind.
+There's our confirmation. The indicator plots a sell, stop above the wick, target below. And just like before, price reverses and drops right into the take profit. Two clean trades, but two trades
+don't prove anything. And this is where most CRT videos stop with a few perfect examples, and that's it. But we wanted to what happens across hundreds of trades and across different markets. And
+that's one of the biggest advantages [music] of this free indicator. It comes with a built-in back testing dashboard. Turn it on and it tracks every single signal on your chart. Total trades, wins,
+losses, win rate, and profit. Let's start with gold. Same settings we just used. Every signal counted. The winners and the losers. And the results are strong. A solid win rate with profit [music]
+building up steadily across the whole test. Now let's switch to something completely different. Bitcoin. A market that moves faster and a lot more aggressively. Same rules, no [music] changes. And
+once again, the strategy holds up with more winners than losers and a positive result overall. And finally on Euro Dollar, one of the most traded pairs in the world with the same settings one more
+time. And the strategy holds up once again. And that's the part that matters most. [music] One good result on one market could be luck. The same rules holding up across completely different markets,
+that's a lot harder to fake. And no, not every market looked the same. Some performed better than others. That's exactly why the dashboard matters. You don't have to take our word for any of this. You
+can check it yourself on the exact asset and time frame you trade in a few seconds. Now, we're not going to pretend every trade works. Here's a losing setup. Big candle, clean sweep of the low,
+bullish confirmation. So on paper, everything is valid. The indicator plots the buy, but this time price rolls over and goes straight into the stop loss. That's trading. No strategy wins every time
+and anyone telling you otherwise is selling something. But when we went back through the losing trades one by one, we noticed a pattern. A lot of them had one thing in common. And once you see it, you
+can filter most of them out before you ever take the trade. The sweep was real. Confirmation was real. The setup fired straight into higher time frame [music] structure working against it. Think about
+it. The indicator sees a sweep, [music] but it doesn't know where that sweep happened. At a level where big buyers have stepped in before, or right underneath a wall of sellers. Without that context,
+CRT gets caught in whipsaws. So here's the filter. Go to a higher time frame than the one you trade. For example, the 4-hour chart. Mark two things. First, order blocks. The last candle before a
+strong aggressive move. It's where big positions were likely built. So when price comes back to it, it tends to react again. And second, fair value gaps. Three candle imbalances where price moved so
+fast it left a gap behind. Price often comes back to them, and they act [snorts] as support or resistance. Now you might be thinking the CRT indicator already uses order blocks and fair value gaps.
+And you're right, but it uses them on your time frame to confirm [music] the entry. The filter uses them on a higher time frame to check if the location actually makes sense. The small zones tell you
+when to enter. The big ones tell you where it's worth trading. So once you've marked them, go back to your entry time frame. The rule is simple. You only take a CRT buy if the sweep happens at a
+bullish higher time frame order block or fair value gap. And you only take a CRT sell if the sweep happens at a bearish one. If it doesn't, you skip it. Remember the losing trade from before? Here it
+is again. With the 4-hour structure on the chart, look where the buy fired, right inside a bearish 4-hour order block. A zone where big sellers had already stepped in. The filter, we never take that
+trade. Now compare it to this one. Same kind of buy signal, but this time the sweep lands right on a bullish 4-hour fair value gap. The structure is working with the [music] trade, not against it. And
+price doesn't hesitate. It runs straight to the take [music] profit. So now we have a filter. The only thing left is to test it. Go back through the whole back test and skip every signal that fired
+against higher time frame structure. But here's the problem. Doing that manually takes forever. For every single signal, you'd have to switch to the higher time frame, find the order blocks, find the
+fair value gaps, draw them, drop back down to your entry time frame, and check where the sweep happened. Then do it all again for the next signal and the less one. And in a live market, by the time
+you're done, the entry is already gone. So we automated this part, too. The free indicator finds the range, and the price action toolkit tells [music] you if it's worth trading. Every order block and
+fair value gap from up to three time frames at once plotted automatically on your chart, plus liquidity, break of structure, and change of character, all in real time. So when a CRT signal fires,
+while look tells you if it's backed by real structure or sitting in open air. And with both tools on the chart, running the filtered back test became much faster. We skipped every signal that fired
+against higher time frame structure and a big chunk of the losing trades simply disappeared. Fewer [music] trades, but a lot more of them are the kind you actually want to take. And we did all of them
+without drawing a single line. You can get instant access to the price action toolkit at fluxtrades.com. Link in the description. So here's the bottom line. Candle range theory isn't rocket science.
+Doing it right on every chart takes [music] work. And that's exactly what the free indicator takes off your plate. And you can adapt it to the way you trade. In the settings, higher time frame picks
+which candles define your ranges. HTF candle size decides how big they need [music] to be. Entry mode lets you confirm with fair value gaps or order blocks. And TPSL method sets your exits, fixed or
+dynamic based on volatility. Test a few combinations with the dashboard and find what works best on your market. And if you want to add the filter we just showed you to help improve your win rate, the
+price action toolkit is ready for you at fluxtrades.com. We'll leave the link in the description. If you want to learn more about using order blocks as a filter, we've got a full video on that right
+here. Definitely worth watching next. And if this helped, like and subscribe and tell us in the comments, have you ever bought a sweep that turned out to be a real breakdown? Thanks for watching.
+We'll see you in the next one.

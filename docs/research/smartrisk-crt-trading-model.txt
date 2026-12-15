@@ -1,0 +1,70 @@
+Source: https://www.youtube.com/watch?v=lGwCPn0i6ic (auto-generated captions)
+
+Candle range theory is a powerful trading model. However, some traders make it complicated [music] and confusing when it comes to actual trading. So, in this video, we'll simplify the CRT trading
+model, explain the reasoning behind it, show you how to spot it correctly on the chart, and reveal the best CRT trading strategy. So guys, if that's something you're interested in, smash the like
+button to show your support, and let's get started. So, what exactly is the candle range theory? Candle range theory, or CRT, is a trading concept that focuses on the price range, high to low, of a
+single candlestick on the chart. The general idea behind this model is that each candle represents a trading range. If you break this candle down into lower time frame candles, you'll notice that the
+high and low of the candle often act as turning points on the lower time frame. These points form the most important liquidity levels. The highest and lowest price traded during the previous trading
+period. This period can be a day, a week, or even a 1-minute candlestick. So, let me show you how combining this single candle structure with smart money concepts can offer high probability trading
+opportunities. The typical concept of this strategy usually involves three candles, and each candle has its own important role. The first candle defines the range. The second candle creates the sweep.
+The third candle provides the entry. Let's break this down step-by-step as a concept. Starting with the first candle, the candle range theory suggests that every candle's high and low act as the most
+important liquidity levels that the following candles will use as targets. The reason is that if you break this candle down into lower time frame candles, you'll notice that the high and low of the
+candle often act as turning points on the lower time frame. For the daily candlestick, these turning points are the highest and lowest traded price during that day, which emphasizes the importance of
+these prices. So, without analyzing the lower time frames, we can identify where important liquidity levels are just by observing a single candlestick. The upper liquidity level is called the candle
+range high, CRH, and the lower liquidity level is called the candle range low, CRL. We can use any candle that appears on a chart, and this applies to any time frame as well. However, certain criteria
+help us define what makes a candle ideal to use, which we'll be covering later in the video. Now, if the second candle attacks the liquidity above the candle range high and immediately reverses,
+there's a high probability that the next target will be the liquidity below the candle range low. In other words, this liquidity sweep from the CRH suggests that the market is likely to shift
+direction and seek out liquidity resting at the opposite end of the range. If instead, we see the second candle close above the CRH, then the potential candle range theory setup becomes invalid. This
+is because it's more likely that the market will continue pushing upward rather than targeting the low of the first candle's range. However, if the criteria are met and the second candle fails to
+close above the candle range high, we can then look to the third candle for a potential short setup with our target being the candle range low. Now, that was just the general idea and reasoning behind
+candle range theory. Let's move on to the actual rules and break down how to trade it step by step on the chart. Now, the first question is, which candle should you choose to apply the candle range
+theory? If you've studied this topic, you'll know that one of the most popular approaches among traders is to focus on the 1-hour candle just before the New York session opens. Why? Because the New
+York session is known for its strong reversal movements, especially right after the open. Typically, it starts by sweeping the liquidity built up during the London session and then often reverses
+direction. This makes it a great trading opportunity. So, here's a smart approach. Apply the CRT model to the 1-hour candle before the New York open. If the price sweeps liquidity beyond that candle's
+range and then returns back inside it, you're witnessing a setup that aligns both with CRT principles and the natural behavior of the New York session. This confluence can provide high probability
+trade setups, especially if you're timing your entries correctly and managing risk with precision. However, there is only one problem with this approach. We are trading against the trend. Trading
+alongside the trend gives us more confidence and better high probability setups. So, is there any way to use CRT while following the market direction? The answer is yes. We have developed a trading
+setup that works with the trend and still follows the CRT idea. Let me show you how it works. First, we want to see a market that is clearly trending up or down. Then we wait for a correction because
+that gives us a better price to enter and a safe place to put our stop loss. Let's say the latest impulsive move started from this point and went all the way up to here. We expect the correction to
+happen inside this range. From here, we start using the CRT model, but only on bearish candles since the market is in an uptrend. We mark the high and low of each bearish candle and then watch how the
+next candle reacts. If the next candle breaks below and closes under the range, the setup is invalid and we don't take a trade. Then we move to the next bearish candle and do the same. This continues
+until we see a candle that sweeps below the low, but then closes back inside the range. That's when we have a valid setup. We now have both the range and the sweep. Now the question is, where do we
+enter? One simple way is to open a buy position right after the sweep candle closes. But there's a better and more optimized way. We can zoom into a lower time frame to find a more accurate entry. For
+example, if we are on the 1-hour chart, we can go down to the 5-minute or 15-minute chart. On the lower time frame, we can see more details. In this strategy, we use the fair value gaps that appear
+after the sweep as our entry zone. So, all we need to do is wait for a fair value gap to form, and then place our buy order at that level. We put the stop loss below the gap. For targets, we can make
+the trade risk-free by closing half of our position when the price reaches a 1:1 risk-to-reward level. That way, even if the price reverses later and hits our stop loss, we don't lose any money. For
+the rest of the trade, we let the profit run until the price reaches a strong level ahead. Since this is a trend continuation setup, this combination gives us a powerful and smart way to trade CRT.
+But this time, with the direction of the market. Now, let's have a recap of the bearish scenario, but this time include the discount and premium concepts. In this case, the market is in a downtrend.
+We don't want to jump in right away. Instead, we wait for a correction to pull the price back up into a premium zone, which gives us a better entry and increases the chance of a successful trade. Once
+price enters this premium area, we apply the CRT model. But this time, we only focus on bullish candles within the correction. Just like before, we mark the high and low of each bullish candle and
+wait to see how the next candle behaves. If the next one breaks and closes above the range, the setup is not valid. But if it sweeps above and then closes back inside the range, we have a valid CRT
+signal in line with the bearish trend. To improve the entry, we zoom into a lower time frame and wait for a fair value gap to form right after the sweep. Then, we place our sell order at that gap and
+set the stop loss above it. Again, we can take partial profit at 1:1 and let the rest run toward the next major support or liquidity zone. By waiting for a pullback into a premium area before applying
+the CRT, we combine three powerful elements: trend direction, manipulation, and entry from a discount premium zone, giving us a clean, smart, and high probability setup. Now that we've gone through
+how to apply CRT properly, let's quickly look at some common mistakes traders often make and how you can avoid them. One big mistake is trading CRT during a choppy market where there's no clear
+direction. CRT works best in trending conditions where you can clearly identify impulse and correction legs. Without that, the sweeps can become meaningless. Another common issue is entering too
+early. For example, taking a trade just because the price reversed. But that's not enough. You need to wait for a proper liquidity sweep followed by a close back inside the candle range. Wait for the
+candlestick to complete. If you enter before that, it might continue pushing downwards again. Traders also often forget about market context. Even a perfect-looking CRT setup can fail if it happens
+right into a major news release or near a strong higher time frame level like a daily resistance or support. Always check the bigger picture. Avoiding these simple mistakes will help you get much more
+reliable results with CRT. Now, in the next part, let's look at some real chart examples and see how we approach different market scenarios. So, here we have Euro Dollar on the one-hour chart. We are
+going to take every CRT trading pattern we spot during the back testing. Let's begin. By breaking above this swing high, the latest price action shows that the bulls are in control and we are in an
+uptrend. So, we are only interested in buying opportunities. Therefore, we are going to apply the CRT model to the bearish candles. Here we have our first pullback candlestick. We mark the highest
+point as candle range high and the lowest point as candle range low. Now, the only thing we want to see is that the price breaks below the CRL and returns back inside the range. But, if we get another
+bearish candle completely breaking below the CRL, then we will skip the trade and keep looking for the next setup. So, let's see what happens when the next candle forms. Here we can see that the price
+penetrated below the CRL with a wick and closed back inside the range. So, with our range candle and sweep candle formation, we will look for a long trade and expect the price to complete the CRT
+model with an upward move. But, the question is, where do we enter the market? To execute the trade, let's zoom into the five-minute chart to set our entry. Here on the five-minute chart, we can
+observe much more detail. This is our latest impulse that swept the liquidity and closed back inside the range. So, right now, the only thing we need is to find a bullish fair value gap area to enter
+the trade. If you focus on the latest move, you can see that it has already created an FVG and is currently being rejected by the price. So, everything is ready to open a buy position here and set our
+stop loss in a safe place. Now, for the targets, as mentioned before, we always close half of the position when the price reaches our one-to-one target. And for the second half, we let the profits
+run. Even if we miss this trade, see how many times price created FVGs along the upside move and gave us trading opportunities. So, here we had our first successful trade. But, let's continue on the
+1-hour chart to find more setups. Here, once again, we have a bearish candlestick formation where we can apply the CRT model. We mark the high and low and wait for the next candle to close. Once
+again, sweep forms. Let's zoom into the 5-minute chart to enter the trade. On the 5-minute chart, we can see that the price has already formed multiple fair value gaps. We will set a buy limit at the
+lowest FVG because it's located in the discount zone, giving us a better risk-to-reward ratio and a safer stop-loss placement. We use the same exit rules as in the previous trade. Now, let's see what
+happens. The price triggers our buy limit, hits our first target, but then reverses downwards, and eventually hits our stop loss. However, since we closed half of the position at the 1:1 target, we
+ended up with a break-even trade. So, we didn't lose any money and got out safely. Still, let's zoom out to the 1-hour chart to find more entries. Once more, we can see a big bearish candlestick where
+we can apply the CRT model. The following candle sweeps the liquidity below the candle range low, and once again, it's time to zoom into the lower time frame to execute the trade. With the sweep
+candle formation on the higher time frame, the only thing we want to see in this lower time frame is a bullish FVG forming, so we can set our entry. So, let's move forward. Here we have a small FVG,
+so we set a buy limit with a relatively larger stop loss. Following that, we have another FVG formation. So, without canceling the first trade, we set up another one. Once again, we get a great
+winning trade. Of course, this was just backtesting and fortunately, we found multiple successful trades. But that's not always the case in real trading. However, this was just to show you how we
+approach the market in different scenarios. So guys, I hope you enjoyed this video. If you did, please hit the like button to support our work. And also, don't forget to share your ideas in the
+comment section. See you in the next video.

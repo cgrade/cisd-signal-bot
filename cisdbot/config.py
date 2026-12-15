@@ -14,7 +14,7 @@ M15, H1, H4, D1, W1 = "15min", "1h", "4h", "1D", "1W"
 @dataclass(frozen=True)
 class Profile:
     name: str
-    key_tf: str    # timeframe the key levels and target come from
+    key_tf: str    # timeframe of the CRT range candles, key levels and target
     cisd_tf: str   # correlating lower timeframe for the CISD confirmation
     bias_tf: str   # higher timeframe whose bias must agree (may equal key_tf)
 
@@ -48,6 +48,12 @@ INSTRUMENTS: dict[str, Instrument] = {
 
 @dataclass(frozen=True)
 class Settings:
+    # Entry model: 'crt' = CRT range candle swept into a key level, then CISD (owner's model, see
+    # docs/research/crt-notes.md); 'classic' = key-level tap with market-structure bias (kept for comparison)
+    model: str = "crt"
+    crt_require_key_level: bool = True   # the sweep of C1 must also reach a fresh key level
+    bias_mode: str = "crt"               # 'crt' = swept side decides; 'structure_too' = structure must agree
+
     # Market structure (Arjo: a swing is a 3-candle pattern -> 1 candle each side)
     swing_left: int = 1
     swing_right: int = 1
@@ -67,9 +73,9 @@ class Settings:
     cisd_max_bars: int = 16
 
     # Trade construction
-    min_rr: float = 3.0
+    tp_r: float = 3.0                    # take-profit at exactly this many R (owner: 3R, no more)
     sl_buffer_pips: float = 1.0
-    target_term: str = "short"           # 'short' = nearest swing, 'intermediate' = Arjo's ITH/ITL
+    target_term: str = "short"           # classic room check: 'short' = nearest swing, 'intermediate' = ITH/ITL
     allow_refined_entry: bool = True
     limit_expiry_bars: int = 16          # in CISD-timeframe candles
 

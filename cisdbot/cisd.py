@@ -81,7 +81,8 @@ def watch_cisd(o: np.ndarray, h: np.ndarray, l: np.ndarray, c: np.ndarray, *, st
             else:
                 prev = [k for k in range(j - 1, start - 1, -1) if down(k)]
                 lsc = prev[0] if prev else j
-    return CisdResult(False, "pending", end_idx=last)
+    return CisdResult(False, "pending", extreme=float(extreme if d == 1 else -extreme),
+                      extreme_idx=extreme_idx, lsc_idx=lsc, end_idx=last)
 
 
 def _done(d: int, j: int, ext: float, ext_i: int, lsc: int, trigger: str) -> CisdResult:
