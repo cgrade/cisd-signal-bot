@@ -7,54 +7,65 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>CISD Signal Bot</h1>
-      <p class="sub">CRT + CISD · take-profit 3R · front test, not financial advice</p>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>CISD Signal Bot</h1>
+        <p>CRT bias · HTF key level → LTF CISD · take-profit 3R</p>
+      </div>
     </div>
     <div class="status">
       <span id="updated">loading…</span>
-      <button id="refresh" type="button" title="Reload data">⟳</button>
+      <button id="refresh" type="button" title="Reload data" aria-label="Reload data">⟳</button>
     </div>
   </header>
 
   <div id="stale" class="banner" hidden></div>
 
-  <main>
-    <section id="markets" class="markets"></section>
+  <nav id="strip" class="strip" aria-label="Markets"></nav>
 
-    <section>
-      <h2>Forming <small>swept into a key level, waiting for the CISD close</small></h2>
-      <div id="forming" class="list"></div>
-    </section>
-
-    <section>
-      <h2>Live <small>waiting for the limit fill, or in the trade</small></h2>
-      <div id="live" class="list"></div>
-    </section>
-
-    <section>
-      <h2>Closed <small>last 30 days</small> <span id="tally" class="tally"></span></h2>
-      <div id="closed" class="list"></div>
-    </section>
-  </main>
-
-  <div id="viewer" class="viewer" hidden>
-    <div class="viewer-card" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
-      <div class="viewer-head">
-        <h3 id="viewer-title"></h3>
-        <div class="tabs" id="tabs"></div>
-        <button id="close" type="button" aria-label="Close">✕</button>
+  <div class="app">
+    <aside class="side">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="filter">
+        <label for="symbol">Market</label>
+        <select id="symbol"></select>
       </div>
-      <div id="chart" class="chart"></div>
-      <div id="legend" class="legend"></div>
-    </div>
+      <div id="list" class="list"></div>
+      <div id="tally" class="tally"></div>
+    </aside>
+
+    <main class="main">
+      <div class="chart-head">
+        <div>
+          <h2 id="title">—</h2>
+          <p id="subtitle" class="muted"></p>
+        </div>
+        <div class="seg" id="tfs" role="group" aria-label="Chart timeframe"></div>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart" class="chart"></div>
+        <div id="chart-msg" class="chart-msg" hidden></div>
+      </div>
+      <div id="key" class="key"></div>
+      <div class="cards">
+        <section class="card">
+          <h3 id="checks-title">Why this setup</h3>
+          <ul id="checks" class="checks"></ul>
+        </section>
+        <section class="card">
+          <h3 id="trade-title">Trade</h3>
+          <dl id="trade" class="trade"></dl>
+        </section>
+      </div>
+    </main>
   </div>
 
   <footer>
     Prices: Dukascopy free feed (bid). Updated by a GitHub Actions job about 5 minutes after each hour,
-    Sunday–Friday UTC; GitHub can start it late. Charts:
-    <a href="https://www.tradingview.com/lightweight-charts/" rel="noopener">TradingView Lightweight Charts</a>.
+    Sunday–Friday UTC; GitHub can start it late. Front test only — not financial advice.
+    Charts: <a href="https://www.tradingview.com/lightweight-charts/" rel="noopener">TradingView Lightweight Charts</a>.
   </footer>
 
   <script src="vendor/lightweight-charts.standalone.production.js"></script>
