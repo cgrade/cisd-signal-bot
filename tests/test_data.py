@@ -45,3 +45,23 @@ def test_m15_passthrough_adds_close_time():
     out = resample_ohlc(df, "15min")
     assert len(out) == 4
     assert (out["close_time"] - out.index == pd.Timedelta("15min")).all()
+
+
+def test_csv_round_trip_keeps_prices(tmp_path):
+    from cisdbot.data import load_csv, save_csv
+    df = m15("2026-01-13 22:00", 8)
+    save_csv(df, tmp_path / "x.csv")
+    back = load_csv(tmp_path / "x.csv")
+    assert not back.isna().any().any()
+    assert (back.index == df.index).all()
+    assert (back[["open", "high", "low", "close"]].to_numpy() == df.to_numpy()).all()
+
+
+def test_load_mt5_export_format(tmp_path):
+    from cisdbot.data import load_csv
+    p = tmp_path / "mt5.csv"
+    p.write_text("<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\n"
+                 "2026.01.13\t22:00:00\t1.1\t1.2\t1.0\t1.15\t10\n"
+                 "2026.01.13\t22:15:00\t1.15\t1.25\t1.1\t1.2\t12\n")
+    df = load_csv(p)
+    assert len(df) == 2 and df["close"].tolist() == [1.15, 1.2]

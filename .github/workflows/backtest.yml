@@ -1,0 +1,56 @@
+name: backtest
+
+# Run from the GitHub website: Actions tab -> backtest -> "Run workflow".
+# Downloads free Dukascopy M15 data, runs the backtest, and attaches the results as a downloadable artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: "Symbol (EURUSD, GBPUSD, AUDUSD, USDCAD, USDJPY, GBPJPY, XAUUSD)"
+        default: "EURUSD"
+      start:
+        description: "Start date YYYY-MM-DD"
+        default: "2019-01-01"
+      end:
+        description: "End date YYYY-MM-DD"
+        default: "2026-12-01"
+      profiles:
+        description: "Profiles, space separated (H4 D1 W1)"
+        default: "H4 D1"
+      settings:
+        description: "Optional overrides, space separated, e.g. min_rr=2.5 fvg_types=perfect,breakaway"
+        default: ""
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Cache price data
+        uses: actions/cache@v4
+        with:
+          path: data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv
+          key: data-${{ inputs.symbol }}-${{ inputs.start }}-${{ inputs.end }}
+      - name: Download data (free Dukascopy feed)
+        run: |
+          f="data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv"
+          [ -s "$f" ] || python -m cisdbot download --symbol "${{ inputs.symbol }}" \
+            --start "${{ inputs.start }}" --end "${{ inputs.end }}" --out "$f"
+      - name: Backtest
+        run: |
+          python -m cisdbot backtest \
+            --data "data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv" \
+            --symbol "${{ inputs.symbol }}" --profiles ${{ inputs.profiles }} \
+            --out "results/${{ inputs.symbol }}" \
+            ${{ inputs.settings != '' && format('--set {0}', inputs.settings) || '' }} | tee summary.txt
+          cat summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-${{ inputs.symbol }}-${{ github.run_number }}
+          path: results/

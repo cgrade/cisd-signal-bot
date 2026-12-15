@@ -27,9 +27,9 @@ def make_frame(index, open_, high, low, close) -> pd.DataFrame:
     """Build an OHLC frame with a UTC index (helper for tests and loaders)."""
     idx = pd.DatetimeIndex(index)
     idx = idx.tz_localize("UTC") if idx.tz is None else idx.tz_convert("UTC")
-    return pd.DataFrame(
-        {"open": open_, "high": high, "low": low, "close": close}, index=idx
-    ).astype(float)
+    cols = {k: np.asarray(v, dtype=float) for k, v in
+            (("open", open_), ("high", high), ("low", low), ("close", close))}
+    return pd.DataFrame(cols, index=idx)
 
 
 def resample_ohlc(df: pd.DataFrame, tf: str) -> pd.DataFrame:
