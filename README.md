@@ -50,14 +50,18 @@ python -m cisdbot signals --symbols EURUSD --profiles H4 --dry-run
 ```
 
 Backtest output folder: `summary.json` (win rate, average R, profit factor, drawdown, per year),
-`trades.csv` (every trade), `rejected.csv` (every setup skipped and why), `equity.png`.
+`trades.csv` (every trade), `rejected.csv` (every setup skipped and why), `equity.png`,
+and with `--charts 24` a `charts/` folder: one picture per sample trade showing the key level, bias,
+tap, liquidity-seeking candle, sweep, CISD close, entry, stop and target, so you can check the bot
+reads setups the way you would.
 
 ## Run it in the cloud (GitHub)
 
 1. Push this folder to a GitHub repository.
 2. **Tests** run automatically on every push (`.github/workflows/tests.yml`).
-3. **Backtests:** Actions tab → *backtest* → *Run workflow*. Pick symbol, dates, profiles; download the
-   results from the run page.
+3. **Backtests:** Actions tab → *backtest* → *Run workflow*. Pick symbol, dates, profiles. Results,
+   including charts of 24 sample trades, are published to the `results` branch: open
+   `https://github.com/<you>/<repo>/tree/results` and click the run's folder → `charts`.
 4. **Telegram signals:**
    - In Telegram, message `@BotFather`, send `/newbot`, and copy the token.
    - Send your new bot a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.

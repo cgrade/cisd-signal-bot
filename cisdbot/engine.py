@@ -34,6 +34,9 @@ class Signal:
     tap_time: pd.Timestamp
     trigger: str
     expiry: pd.Timestamp | None = None
+    lsc_time: pd.Timestamp | None = None     # open time of the liquidity-seeking candle
+    sweep_time: pd.Timestamp | None = None   # open time of the candle with the sweep extreme
+    sweep: float | None = None               # the sweep extreme (stop sits beyond it)
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -231,7 +234,9 @@ def _build_signal(res, lv: KeyLevel, k: int, profile: Profile, s: Settings, spre
     rr = rr_after_spread(d, price, sl, tp, spread)
     common = dict(profile=profile.name, direction=d, time=t_sig, sl=float(sl), tp=float(tp),
                   level_kind=lv.kind, level_type=lv.meta.get("fvg_type", lv.kind),
-                  level_bottom=lv.bottom, level_top=lv.top, tap_time=tap_time, trigger=res.trigger)
+                  level_bottom=lv.bottom, level_top=lv.top, tap_time=tap_time, trigger=res.trigger,
+                  lsc_time=ct.index[res.lsc_idx], sweep_time=ct.index[res.extreme_idx],
+                  sweep=float(res.extreme))
     if rr >= s.min_rr:
         return Signal(entry_type="market", entry=float(price), rr=float(rr), **common)
     if not s.allow_refined_entry:

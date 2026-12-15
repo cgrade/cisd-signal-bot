@@ -95,18 +95,20 @@ def structure_bias(df: pd.DataFrame, swings: list[Swing]) -> tuple[np.ndarray, l
 
 def dealing_range(df: pd.DataFrame, swings: list[Swing], direction: int, upto: int,
                   known_by: pd.Timestamp | None = None) -> tuple[float, float] | None:
-    """Range used for premium/discount, from bars 0..upto and swings known by ``known_by``.
+    """Range used for premium/discount, from bars 0..upto and facts known by ``known_by``.
 
-    Bullish: most recent swing low -> highest high since it. Bearish: most recent swing high ->
-    lowest low since it. Returns (low, high) or None when no swing is known yet.
+    Bullish: anchored on the most recent *intermediate-term* swing low (Arjo's protected low: lower
+    than the swing lows either side of it), up to the highest high since. Falls back to the most recent
+    swing low if no intermediate-term low is known yet. Bearish mirrors. None if no swing is known.
     """
     if known_by is None:
         known_by = df["close_time"].iloc[upto]
     kind = "low" if direction == 1 else "high"
-    cands = [s for s in swings if s.kind == kind and s.known_at <= known_by and s.i <= upto]
-    if not cands:
+    known = [s for s in swings if s.kind == kind and s.known_at <= known_by and s.i <= upto]
+    if not known:
         return None
-    anchor = cands[-1]
+    major = [s for s in known if s.term == "intermediate" and s.term_known_at <= known_by]
+    anchor = major[-1] if major else known[-1]
     seg = df.iloc[anchor.i:upto + 1]
     if direction == 1:
         return anchor.price, float(seg["high"].max())

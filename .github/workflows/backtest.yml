@@ -21,6 +21,9 @@ on:
         description: "Optional overrides, space separated, e.g. min_rr=2.5 fvg_types=perfect,breakaway"
         default: ""
 
+permissions:
+  contents: write   # to publish results to the 'results' branch
+
 jobs:
   backtest:
     runs-on: ubuntu-latest
@@ -47,9 +50,29 @@ jobs:
           python -m cisdbot backtest \
             --data "data/${{ inputs.symbol }}_M15_${{ inputs.start }}_${{ inputs.end }}.csv" \
             --symbol "${{ inputs.symbol }}" --profiles ${{ inputs.profiles }} \
-            --out "results/${{ inputs.symbol }}" \
+            --out "results/${{ inputs.symbol }}" --charts 24 \
             ${{ inputs.settings != '' && format('--set {0}', inputs.settings) || '' }} | tee summary.txt
           cat summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish results to the 'results' branch (browse on github.com)
+        run: |
+          dest="${{ inputs.symbol }}-run${{ github.run_number }}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin results; then
+            git worktree add /tmp/pub FETCH_HEAD
+            git -C /tmp/pub checkout -B results
+          else
+            git worktree add --detach /tmp/pub
+            git -C /tmp/pub checkout --orphan results
+            git -C /tmp/pub rm -rfq .
+          fi
+          mkdir -p "/tmp/pub/$dest"
+          cp -r "results/${{ inputs.symbol }}/." "/tmp/pub/$dest/"
+          cp summary.txt "/tmp/pub/$dest/summary.txt"
+          git -C /tmp/pub add -A
+          git -C /tmp/pub commit -qm "Backtest results $dest (${{ inputs.start }} to ${{ inputs.end }}, ${{ inputs.profiles }})"
+          git -C /tmp/pub push origin results
+          echo "Charts: ${{ github.server_url }}/${{ github.repository }}/tree/results/$dest/charts" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: backtest-${{ inputs.symbol }}-${{ github.run_number }}

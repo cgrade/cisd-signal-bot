@@ -48,10 +48,32 @@ def test_body_close_below_swing_low_turns_bias_bearish():
     assert breaks[0].direction == -1
 
 
-def test_dealing_range_bullish_uses_last_swing_low_to_highest_high():
-    seq = [(1, 1.5, 1, 1.2), (1.2, 1.3, 0.5, 0.8), (0.8, 2, 0.7, 1.9), (1.9, 3, 1.8, 2.9),
-           (2.9, 2.95, 2.0, 2.2)]
-    df = bars(seq)
-    swings = find_swings(df)
-    lo, hi = dealing_range(df, swings, direction=1, upto=len(df) - 1)
-    assert (lo, hi) == (0.5, 3)
+def _from_lows(lows, flip=False):
+    rows = []
+    for x in lows:
+        o, h, l, c = x + 0.1, x + 0.6, x, x + 0.5
+        rows.append((10 - o, 10 - l, 10 - h, 10 - c) if flip else (o, h, l, c))
+    return bars(rows)
+
+
+# swing lows at 0.9 (i=1), 0.5 (i=3, intermediate-term), 1.5 (i=7), 3.0 (i=10, small internal low)
+LOWS = [1.0, 0.9, 1.2, 0.5, 1.0, 1.4, 1.6, 1.5, 2.5, 3.2, 3.0, 3.3, 3.5]
+
+
+def test_dealing_range_anchors_on_intermediate_term_low_not_small_internal_low():
+    df = _from_lows(LOWS)
+    lo, hi = dealing_range(df, find_swings(df), direction=1, upto=len(df) - 1)
+    assert (lo, hi) == (0.5, 4.1)
+
+
+def test_dealing_range_falls_back_to_latest_swing_before_intermediate_is_known():
+    df = _from_lows(LOWS)
+    # at bar 7 the swing low at i=7 is not confirmed yet, so 0.5 is still only short-term: latest swing used
+    lo, hi = dealing_range(df, find_swings(df), direction=1, upto=7, known_by=df["close_time"].iloc[7])
+    assert lo == 0.5
+
+
+def test_dealing_range_bearish_mirror():
+    df = _from_lows(LOWS, flip=True)
+    lo, hi = dealing_range(df, find_swings(df), direction=-1, upto=len(df) - 1)
+    assert (round(lo, 6), round(hi, 6)) == (round(10 - 4.1, 6), 9.5)

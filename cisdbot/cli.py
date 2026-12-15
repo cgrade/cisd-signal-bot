@@ -86,8 +86,12 @@ def cmd_backtest(a) -> None:
     pd.DataFrame([r.__dict__ for r in rejected]).to_csv(out / "rejected.csv", index=False)
     (out / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
     _plot_equity(trades, s, out / "equity.png")
+    if a.charts and len(trades):
+        from .charts import chart_trades
+        chart_trades(trades, base, s, out / "charts", inst.symbol, inst.pip, a.charts)
     print(json.dumps({k: v for k, v in summary.items() if k != "settings"}, indent=2, default=str))
-    print(f"\nfiles in {out}/: trades.csv rejected.csv summary.json equity.png")
+    print(f"\nfiles in {out}/: trades.csv rejected.csv summary.json equity.png"
+          + (" charts/" if a.charts else ""))
 
 
 def _plot_equity(trades: pd.DataFrame, s: Settings, path: Path) -> None:
@@ -177,6 +181,7 @@ def main(argv: list[str] | None = None) -> None:
     q.add_argument("--end")
     q.add_argument("--set", nargs="*", help="override settings, e.g. min_rr=2.5 fvg_types=perfect,breakaway")
     q.add_argument("--out", default="results/latest")
+    q.add_argument("--charts", type=int, default=0, help="draw this many sample trades (half wins, half losses)")
     q.set_defaults(fn=cmd_backtest)
 
     q = sub.add_parser("signals", help="check for fresh signals and send them to Telegram")
