@@ -1,0 +1,92 @@
+{
+  "signals": 1822,
+  "trades": 1187,
+  "wins": 243,
+  "win_rate": 0.2047,
+  "avg_r": -0.146,
+  "total_r": -173.14,
+  "profit_factor": 0.82,
+  "max_drawdown_pct": 87.3,
+  "final_equity": 1488.42,
+  "outcomes": {
+    "sl": 944,
+    "skipped_busy": 410,
+    "tp": 242,
+    "cancelled_target_first": 133,
+    "expired": 92,
+    "open_at_end": 1
+  },
+  "per_year": {
+    "2019": {
+      "trades": 116,
+      "total_r": -36.77
+    },
+    "2020": {
+      "trades": 159,
+      "total_r": -32.5
+    },
+    "2021": {
+      "trades": 142,
+      "total_r": -14.92
+    },
+    "2022": {
+      "trades": 169,
+      "total_r": -19.23
+    },
+    "2023": {
+      "trades": 143,
+      "total_r": -27.05
+    },
+    "2024": {
+      "trades": 154,
+      "total_r": -45.22
+    },
+    "2025": {
+      "trades": 164,
+      "total_r": -2.76
+    },
+    "2026": {
+      "trades": 140,
+      "total_r": 5.31
+    }
+  },
+  "symbol": "EURUSD",
+  "profiles": [
+    "H4",
+    "D1",
+    "W1"
+  ],
+  "spread_pips": 1.0,
+  "data": "data/EURUSD_M15_2019-01-01_2026-12-01.csv",
+  "from": "2019-01-01 22:00:00+00:00",
+  "to": "2026-11-30 23:45:00+00:00",
+  "settings": {
+    "model": "crt",
+    "crt_require_key_level": true,
+    "bias_mode": "crt",
+    "crt_premium_discount": true,
+    "swing_left": 1,
+    "swing_right": 1,
+    "require_bias_agreement": true,
+    "use_premium_discount": true,
+    "use_fvg": true,
+    "use_order_blocks": true,
+    "use_swing_levels": true,
+    "use_morning_star": true,
+    "fvg_types": [
+      "perfect"
+    ],
+    "fvg_rejection_ratio": 0.25,
+    "cisd_trigger": "high",
+    "use_substructure_break": true,
+    "cisd_max_bars": 16,
+    "tp_r": 3.0,
+    "sl_buffer_pips": 1.0,
+    "target_term": "short",
+    "allow_refined_entry": true,
+    "limit_expiry_bars": 16,
+    "sessions": null,
+    "risk_per_trade": 0.01,
+    "starting_equity": 10000.0
+  }
+}
