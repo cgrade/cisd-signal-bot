@@ -354,17 +354,18 @@ function overview(name) {
 
 /* A filled price band between two times, drawn under the candles (Lightweight Charts series primitive). */
 class Band {
-  constructor(o) { this.o = o; this.views = [new BandView(this)]; }
+  constructor(o) { this.o = o; this.views = [new BandView(this, "bottom"), new BandView(this, "top")]; }
   attached({ chart: c, series }) { this.chart = c; this.series = series; }
   detached() { this.chart = null; this.series = null; }
   updateAllViews() {}
   paneViews() { return this.views; }
 }
 class BandView {
-  constructor(src) { this.src = src; }
-  zOrder() { return "bottom"; }
+  constructor(src, layer) { this.src = src; this.layer = layer; }   // fill under the candles, label on top
+  zOrder() { return this.layer; }
   renderer() {
     const src = this.src;
+    const layer = this.layer;
     return {
       draw(target) {
         const { o, chart: c, series } = src;
@@ -381,21 +382,25 @@ class BandView {
           if (x2 == null) x2 = mediaSize.width; else if (o.to != null) x2 += half;
           const top = Math.min(y1, y2);
           const h = Math.max(2, Math.abs(y2 - y1));
-          ctx.fillStyle = o.fill;
-          ctx.fillRect(x1, top, x2 - x1, h);
-          if (o.stroke) {
+          if (layer === "bottom") {
+            ctx.fillStyle = o.fill;
+            ctx.fillRect(x1, top, x2 - x1, h);
+          }
+          if (layer === "bottom" && o.stroke) {
             ctx.strokeStyle = o.stroke;
             ctx.lineWidth = 1;
             ctx.setLineDash(o.dash ? [4, 3] : []);
             ctx.strokeRect(x1 + 0.5, top + 0.5, x2 - x1 - 1, h - 1);
             ctx.setLineDash([]);
           }
-          if (o.label) {
+          if (layer === "top" && o.label) {
             ctx.font = "600 11px Inter, system-ui, sans-serif";
             const lx = Math.max(x1, 0) + 6;
             const w = ctx.measureText(o.label).width;
             // Only label a band that can hold the text; the key under the chart names every band.
-            if (h >= 16 && Math.min(x2, mediaSize.width) - lx >= w + 4) {
+            if (h >= 16 && Math.min(x2, mediaSize.width) - lx >= w + 10) {
+              ctx.fillStyle = "rgba(13,17,23,0.78)";
+              ctx.fillRect(lx - 4, top + 2, w + 8, 15);
               ctx.fillStyle = o.text || o.stroke;
               ctx.fillText(o.label, lx, top + 13);
             }
