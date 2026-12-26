@@ -1,0 +1,2800 @@
+{
+ "generated_at": 1798253710,
+ "profiles": [
+  "H4",
+  "D1",
+  "W1"
+ ],
+ "settings": {
+  "model": "crt",
+  "tp_r": 3.0,
+  "crt_require_key_level": true,
+  "bias_mode": "crt",
+  "crt_premium_discount": true
+ },
+ "symbols": [
+  {
+   "symbol": "EURUSD",
+   "pip": 0.0001,
+   "last_bar": 1798183800,
+   "price": 1.06996,
+   "structure": {
+    "4h": 1,
+    "1D": -1,
+    "1W": -1
+   },
+   "crt": [
+    {
+     "profile": "H4",
+     "entry_tf": "15min",
+     "tf": "4h",
+     "c1_time": 1798164000,
+     "c1_high": 1.07017,
+     "c1_low": 1.0694,
+     "c1_mid": 1.069785,
+     "c2_time": 1798178400,
+     "c2_high": 1.0702,
+     "c2_low": 1.06839,
+     "swept": [
+      "high",
+      "low"
+     ],
+     "lean": null
+    },
+    {
+     "profile": "D1",
+     "entry_tf": "1h",
+     "tf": "1D",
+     "c1_time": 1798063200,
+     "c1_high": 1.07174,
+     "c1_low": 1.06704,
+     "c1_mid": 1.06939,
+     "c2_time": 1798149600,
+     "c2_high": 1.07063,
+     "c2_low": 1.06839,
+     "swept": [],
+     "lean": null
+    },
+    {
+     "profile": "W1",
+     "entry_tf": "4h",
+     "tf": "1W",
+     "c1_time": 1797199200,
+     "c1_high": 1.07917,
+     "c1_low": 1.06627,
+     "c1_mid": 1.07272,
+     "c2_time": 1797804000,
+     "c2_high": 1.07197,
+     "c2_low": 1.06634,
+     "swept": [],
+     "lean": null
+    }
+   ],
+   "forming": [],
+   "signals": [
+    {
+     "id": "EURUSD|D1|2026-12-23T18:00:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "D1",
+     "side": "BUY",
+     "time": 1798048800,
+     "entry_type": "market",
+     "entry": 1.06756,
+     "sl": 1.06624,
+     "tp": 1.07192,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.06637,
+     "level_top": 1.06637,
+     "tap_time": 1798034400,
+     "lsc_time": 1798034400,
+     "sweep": 1.06634,
+     "expiry": null,
+     "crt_time": 1797890400,
+     "crt_high": 1.07197,
+     "crt_low": 1.06747,
+     "status": "open",
+     "fill": 1.06766,
+     "fill_time": 1798048800,
+     "exit": 1.06996,
+     "exit_time": 1798183800,
+     "r": 1.619718,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.06674,
+     "poi_bottom": 1.06634,
+     "eq": 1.071345,
+     "key_tf": "1D",
+     "entry_tf": "1h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Daily candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Daily old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.07134)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 1H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-23T16:15:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1798042500,
+     "entry_type": "limit",
+     "entry": 1.06677,
+     "sl": 1.06624,
+     "tp": 1.06876,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.06637,
+     "level_top": 1.06637,
+     "tap_time": 1798037100,
+     "lsc_time": 1798037100,
+     "sweep": 1.06634,
+     "expiry": 1798056900,
+     "crt_time": 1798020000,
+     "crt_high": 1.06903,
+     "crt_low": 1.06666,
+     "status": "won",
+     "fill": 1.06687,
+     "fill_time": 1798042500,
+     "exit": 1.06876,
+     "exit_time": 1798076700,
+     "r": 3.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.06677,
+     "poi_bottom": 1.06634,
+     "eq": 1.06917,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.06917)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-18T16:00:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1797609600,
+     "entry_type": "market",
+     "entry": 1.06783,
+     "sl": 1.06685,
+     "tp": 1.07117,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.06839,
+     "level_top": 1.06839,
+     "tap_time": 1797602400,
+     "lsc_time": 1797607800,
+     "sweep": 1.06695,
+     "expiry": null,
+     "crt_time": 1797588000,
+     "crt_high": 1.07281,
+     "crt_low": 1.06889,
+     "status": "lost",
+     "fill": 1.06794,
+     "fill_time": 1797609600,
+     "exit": 1.06685,
+     "exit_time": 1797626700,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.06732,
+     "poi_bottom": 1.06695,
+     "eq": 1.07043,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.07043)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-17T21:30:00+00:00|-1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1797543000,
+     "entry_type": "market",
+     "entry": 1.07252,
+     "sl": 1.07325,
+     "tp": 1.06993,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.07225,
+     "level_top": 1.07225,
+     "tap_time": 1797535800,
+     "lsc_time": 1797539400,
+     "sweep": 1.07315,
+     "expiry": null,
+     "crt_time": 1797516000,
+     "crt_high": 1.07196,
+     "crt_low": 1.06839,
+     "status": "lost",
+     "fill": 1.07253,
+     "fill_time": 1797543000,
+     "exit": 1.07325,
+     "exit_time": 1797554700,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.07315,
+     "poi_bottom": 1.07269,
+     "eq": 1.072075,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.07207)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-16T00:45:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1797381900,
+     "entry_type": "limit",
+     "entry": 1.07597,
+     "sl": 1.0757,
+     "tp": 1.07718,
+     "rr": 3.0,
+     "level_kind": "fvg",
+     "level_bottom": 1.07464,
+     "level_top": 1.076,
+     "tap_time": 1797372000,
+     "lsc_time": 1797378300,
+     "sweep": 1.0758,
+     "expiry": 1797396300,
+     "crt_time": 1797357600,
+     "crt_high": 1.07788,
+     "crt_low": 1.076,
+     "status": "lost",
+     "fill": 1.07607,
+     "fill_time": 1797381900,
+     "exit": 1.0757,
+     "exit_time": 1797385500,
+     "r": -1.0,
+     "level_type": "perfect",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.07597,
+     "poi_bottom": 1.0758,
+     "eq": 1.080195,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H FVG key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.0802)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-14T10:45:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1797245100,
+     "entry_type": "limit",
+     "entry": 1.07588,
+     "sl": 1.07517,
+     "tp": 1.07841,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.07541,
+     "level_top": 1.07541,
+     "tap_time": 1797243300,
+     "lsc_time": 1797243300,
+     "sweep": 1.07527,
+     "expiry": 1797259500,
+     "crt_time": 1797228000,
+     "crt_high": 1.07878,
+     "crt_low": 1.07622,
+     "status": "lost",
+     "fill": 1.07598,
+     "fill_time": 1797246000,
+     "exit": 1.07517,
+     "exit_time": 1797248700,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.07588,
+     "poi_bottom": 1.07527,
+     "eq": 1.080195,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.0802)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-10T16:45:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796921100,
+     "entry_type": "market",
+     "entry": 1.08012,
+     "sl": 1.07802,
+     "tp": 1.08682,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 1.07897,
+     "level_top": 1.08095,
+     "tap_time": 1796918400,
+     "lsc_time": 1796918400,
+     "sweep": 1.07812,
+     "expiry": null,
+     "crt_time": 1796896800,
+     "crt_high": 1.08777,
+     "crt_low": 1.08377,
+     "status": "lost",
+     "fill": 1.08021,
+     "fill_time": 1796921100,
+     "exit": 1.07802,
+     "exit_time": 1796929200,
+     "r": -1.0,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.07813,
+     "poi_bottom": 1.07812,
+     "eq": 1.084365,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.08437)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-09T10:45:00+00:00|-1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796813100,
+     "entry_type": "limit",
+     "entry": 1.087,
+     "sl": 1.08737,
+     "tp": 1.08549,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.08697,
+     "level_top": 1.08697,
+     "tap_time": 1796810400,
+     "lsc_time": 1796811300,
+     "sweep": 1.08727,
+     "expiry": 1796827500,
+     "crt_time": 1796796000,
+     "crt_high": 1.08685,
+     "crt_low": 1.08513,
+     "status": "lost",
+     "fill": 1.087,
+     "fill_time": 1796816700,
+     "exit": 1.08737,
+     "exit_time": 1796817600,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.08727,
+     "poi_bottom": 1.087,
+     "eq": 1.085685,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.08569)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-08T12:45:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796733900,
+     "entry_type": "market",
+     "entry": 1.08427,
+     "sl": 1.08344,
+     "tp": 1.08716,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 1.08156,
+     "level_top": 1.08354,
+     "tap_time": 1796732100,
+     "lsc_time": 1796732100,
+     "sweep": 1.08354,
+     "expiry": null,
+     "crt_time": 1796709600,
+     "crt_high": 1.08771,
+     "crt_low": 1.08462,
+     "status": "won",
+     "fill": 1.08439,
+     "fill_time": 1796733900,
+     "exit": 1.08716,
+     "exit_time": 1796744700,
+     "r": 2.915789,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.08398,
+     "poi_bottom": 1.08354,
+     "eq": 1.0834,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.0834)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-07T12:00:00+00:00|-1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796644800,
+     "entry_type": "market",
+     "entry": 1.0869,
+     "sl": 1.08783,
+     "tp": 1.08371,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.08734,
+     "level_top": 1.08734,
+     "tap_time": 1796642100,
+     "lsc_time": 1796643000,
+     "sweep": 1.08773,
+     "expiry": null,
+     "crt_time": 1796623200,
+     "crt_high": 1.086,
+     "crt_low": 1.08211,
+     "status": "lost",
+     "fill": 1.08693,
+     "fill_time": 1796644800,
+     "exit": 1.08783,
+     "exit_time": 1796668200,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.08773,
+     "poi_bottom": 1.08742,
+     "eq": 1.08247,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.08247)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-07T10:00:00+00:00|-1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796637600,
+     "entry_type": "limit",
+     "entry": 1.08517,
+     "sl": 1.0861,
+     "tp": 1.08198,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.08349,
+     "level_top": 1.08349,
+     "tap_time": 1796630400,
+     "lsc_time": 1796634000,
+     "sweep": 1.086,
+     "expiry": 1796652000,
+     "crt_time": 1796608800,
+     "crt_high": 1.08254,
+     "crt_low": 1.08162,
+     "status": "lost",
+     "fill": 1.08517,
+     "fill_time": 1796637600,
+     "exit": 1.0861,
+     "exit_time": 1796639400,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.086,
+     "poi_bottom": 1.08517,
+     "eq": 1.08247,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.08247)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-12-03T15:15:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796310900,
+     "entry_type": "limit",
+     "entry": 1.08121,
+     "sl": 1.08056,
+     "tp": 1.08356,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.0811,
+     "level_top": 1.0811,
+     "tap_time": 1796306400,
+     "lsc_time": 1796308200,
+     "sweep": 1.08066,
+     "expiry": 1796325300,
+     "crt_time": 1796292000,
+     "crt_high": 1.08408,
+     "crt_low": 1.08122,
+     "status": "lost",
+     "fill": 1.08131,
+     "fill_time": 1796310900,
+     "exit": 1.08056,
+     "exit_time": 1796345100,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.08121,
+     "poi_bottom": 1.08066,
+     "eq": 1.08946,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.08946)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|D1|2026-11-30T19:00:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "D1",
+     "side": "BUY",
+     "time": 1796065200,
+     "entry_type": "market",
+     "entry": 1.08884,
+     "sl": 1.08627,
+     "tp": 1.09695,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.0881,
+     "level_top": 1.0881,
+     "tap_time": 1796050800,
+     "lsc_time": 1796054400,
+     "sweep": 1.08637,
+     "expiry": null,
+     "crt_time": 1795730400,
+     "crt_high": 1.09863,
+     "crt_low": 1.09309,
+     "status": "lost",
+     "fill": 1.08894,
+     "fill_time": 1796065200,
+     "exit": 1.08627,
+     "exit_time": 1796137200,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.08791,
+     "poi_bottom": 1.08637,
+     "eq": 1.118855,
+     "key_tf": "1D",
+     "entry_tf": "1h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Daily candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Daily old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.11885)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 1H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "EURUSD|H4|2026-11-27T22:00:00+00:00|1",
+     "symbol": "EURUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1795816800,
+     "entry_type": "limit",
+     "entry": 1.09333,
+     "sl": 1.09299,
+     "tp": 1.09475,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.09313,
+     "level_top": 1.09313,
+     "tap_time": 1795815000,
+     "lsc_time": 1795815000,
+     "sweep": 1.09309,
+     "expiry": 1795831200,
+     "crt_time": 1795788000,
+     "crt_high": 1.09549,
+     "crt_low": 1.09334,
+     "status": "expired",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.09333,
+     "poi_bottom": 1.09309,
+     "eq": 1.093685,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.09369)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "pip": 0.0001,
+   "last_bar": 1798183800,
+   "price": 1.27524,
+   "structure": {
+    "4h": 1,
+    "1D": -1,
+    "1W": -1
+   },
+   "crt": [
+    {
+     "profile": "H4",
+     "entry_tf": "15min",
+     "tf": "4h",
+     "c1_time": 1798164000,
+     "c1_high": 1.27853,
+     "c1_low": 1.27681,
+     "c1_mid": 1.27767,
+     "c2_time": 1798178400,
+     "c2_high": 1.27914,
+     "c2_low": 1.27399,
+     "swept": [
+      "high",
+      "low"
+     ],
+     "lean": null
+    },
+    {
+     "profile": "D1",
+     "entry_tf": "1h",
+     "tf": "1D",
+     "c1_time": 1798063200,
+     "c1_high": 1.28231,
+     "c1_low": 1.27463,
+     "c1_mid": 1.27847,
+     "c2_time": 1798149600,
+     "c2_high": 1.27914,
+     "c2_low": 1.27399,
+     "swept": [
+      "low"
+     ],
+     "lean": "BUY"
+    },
+    {
+     "profile": "W1",
+     "entry_tf": "4h",
+     "tf": "1W",
+     "c1_time": 1797199200,
+     "c1_high": 1.29245,
+     "c1_low": 1.27143,
+     "c1_mid": 1.28194,
+     "c2_time": 1797804000,
+     "c2_high": 1.28231,
+     "c2_low": 1.27296,
+     "swept": [],
+     "lean": null
+    }
+   ],
+   "forming": [
+    {
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "level_kind": "swing",
+     "level_bottom": 1.27485,
+     "level_top": 1.27485,
+     "tap_time": 1798183800,
+     "lsc_time": 1798183800,
+     "sweep": 1.27399,
+     "confirm_close_beyond": 1.27914,
+     "cisd_tf": "15min",
+     "crt_time": 1798164000,
+     "crt_high": 1.27853,
+     "crt_low": 1.27681,
+     "crt_target": 1.27853,
+     "poi_top": 1.27418,
+     "poi_bottom": 1.27399,
+     "eq": 1.277635,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.27764)",
+       "ok": true
+      },
+      {
+       "label": "Waiting for a 15m close above 1.27914 (CISD)",
+       "ok": null
+      },
+      {
+       "label": "3R take-profit must fit inside the CRT range",
+       "ok": null
+      }
+     ]
+    }
+   ],
+   "signals": [
+    {
+     "id": "GBPUSD|H4|2026-12-24T13:00:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1798117200,
+     "entry_type": "limit",
+     "entry": 1.27804,
+     "sl": 1.27858,
+     "tp": 1.27586,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.278,
+     "level_top": 1.278,
+     "tap_time": 1798111800,
+     "lsc_time": 1798113600,
+     "sweep": 1.27848,
+     "expiry": 1798131600,
+     "crt_time": 1798092000,
+     "crt_high": 1.27752,
+     "crt_low": 1.27552,
+     "status": "lost",
+     "fill": 1.27804,
+     "fill_time": 1798118100,
+     "exit": 1.27858,
+     "exit_time": 1798118100,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "ltf_fvg",
+     "poi_top": 1.27812,
+     "poi_bottom": 1.27804,
+     "eq": 1.277135,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.27713)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-12-23T05:15:00+00:00|1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1798002900,
+     "entry_type": "market",
+     "entry": 1.27648,
+     "sl": 1.27587,
+     "tp": 1.27887,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 1.27422,
+     "level_top": 1.27684,
+     "tap_time": 1797998400,
+     "lsc_time": 1798001100,
+     "sweep": 1.27597,
+     "expiry": null,
+     "crt_time": 1797976800,
+     "crt_high": 1.27979,
+     "crt_low": 1.27785,
+     "status": "lost",
+     "fill": 1.27662,
+     "fill_time": 1798002900,
+     "exit": 1.27587,
+     "exit_time": 1798004700,
+     "r": -1.0,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.27639,
+     "poi_bottom": 1.27597,
+     "eq": 1.27854,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.27854)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-12-11T10:30:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796985000,
+     "entry_type": "market",
+     "entry": 1.29615,
+     "sl": 1.29738,
+     "tp": 1.2919,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 1.29709,
+     "level_top": 1.3057,
+     "tap_time": 1796983200,
+     "lsc_time": 1796983200,
+     "sweep": 1.29728,
+     "expiry": null,
+     "crt_time": 1796968800,
+     "crt_high": 1.297,
+     "crt_low": 1.29049,
+     "status": "won",
+     "fill": 1.29615,
+     "fill_time": 1796985000,
+     "exit": 1.2919,
+     "exit_time": 1797005700,
+     "r": 3.455285,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.29728,
+     "poi_bottom": 1.29632,
+     "eq": 1.29797,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.29797)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-12-10T15:15:00+00:00|1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796915700,
+     "entry_type": "market",
+     "entry": 1.29653,
+     "sl": 1.29437,
+     "tp": 1.30357,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 1.29226,
+     "level_top": 1.29547,
+     "tap_time": 1796913000,
+     "lsc_time": 1796913900,
+     "sweep": 1.29447,
+     "expiry": null,
+     "crt_time": 1796896800,
+     "crt_high": 1.30446,
+     "crt_low": 1.29978,
+     "status": "lost",
+     "fill": 1.29665,
+     "fill_time": 1796915700,
+     "exit": 1.29437,
+     "exit_time": 1796917500,
+     "r": -1.0,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.29606,
+     "poi_bottom": 1.29447,
+     "eq": 1.302105,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.30211)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|D1|2026-12-09T17:00:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "D1",
+     "side": "SELL",
+     "time": 1796835600,
+     "entry_type": "limit",
+     "entry": 1.30465,
+     "sl": 1.30636,
+     "tp": 1.29896,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 1.30245,
+     "level_top": 1.31237,
+     "tap_time": 1796799600,
+     "lsc_time": 1796828400,
+     "sweep": 1.30626,
+     "expiry": 1796893200,
+     "crt_time": 1796680800,
+     "crt_high": 1.30196,
+     "crt_low": 1.29795,
+     "status": "won",
+     "fill": 1.30465,
+     "fill_time": 1796838300,
+     "exit": 1.29896,
+     "exit_time": 1796842800,
+     "r": 3.327485,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.30626,
+     "poi_bottom": 1.30465,
+     "eq": 1.302645,
+     "key_tf": "1D",
+     "entry_tf": "1h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Daily candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Daily order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.30265)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 1H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-12-09T13:30:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796823000,
+     "entry_type": "market",
+     "entry": 1.30428,
+     "sl": 1.30531,
+     "tp": 1.30063,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.30353,
+     "level_top": 1.30353,
+     "tap_time": 1796816700,
+     "lsc_time": 1796821200,
+     "sweep": 1.30521,
+     "expiry": null,
+     "crt_time": 1796796000,
+     "crt_high": 1.30296,
+     "crt_low": 1.30009,
+     "status": "lost",
+     "fill": 1.30431,
+     "fill_time": 1796823000,
+     "exit": 1.30531,
+     "exit_time": 1796823900,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.30521,
+     "poi_bottom": 1.3049,
+     "eq": 1.299925,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.29992)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-12-07T09:45:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796636700,
+     "entry_type": "limit",
+     "entry": 1.3013,
+     "sl": 1.30213,
+     "tp": 1.29825,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.30139,
+     "level_top": 1.30139,
+     "tap_time": 1796632200,
+     "lsc_time": 1796632200,
+     "sweep": 1.30203,
+     "expiry": 1796651100,
+     "crt_time": 1796608800,
+     "crt_high": 1.29887,
+     "crt_low": 1.29761,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.30203,
+     "poi_bottom": 1.3013,
+     "eq": 1.30053,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.30053)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|W1|2026-12-04T14:00:00+00:00|1",
+     "symbol": "GBPUSD",
+     "profile": "W1",
+     "side": "BUY",
+     "time": 1796392800,
+     "entry_type": "limit",
+     "entry": 1.29487,
+     "sl": 1.29174,
+     "tp": 1.30482,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.30098,
+     "level_top": 1.30098,
+     "tap_time": 1796220000,
+     "lsc_time": 1796364000,
+     "sweep": 1.29184,
+     "expiry": 1796623200,
+     "crt_time": 1795384800,
+     "crt_high": 1.31435,
+     "crt_low": 1.30106,
+     "status": "expired",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.29487,
+     "poi_bottom": 1.29184,
+     "eq": 1.331975,
+     "key_tf": "1W",
+     "entry_tf": "4h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Weekly candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Weekly old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.33197)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 4H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|D1|2026-12-03T08:00:00+00:00|1",
+     "symbol": "GBPUSD",
+     "profile": "D1",
+     "side": "BUY",
+     "time": 1796284800,
+     "entry_type": "market",
+     "entry": 1.29757,
+     "sl": 1.29553,
+     "tp": 1.30425,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.30098,
+     "level_top": 1.30098,
+     "tap_time": 1796227200,
+     "lsc_time": 1796270400,
+     "sweep": 1.29563,
+     "expiry": null,
+     "crt_time": 1796076000,
+     "crt_high": 1.30922,
+     "crt_low": 1.30103,
+     "status": "lost",
+     "fill": 1.2977,
+     "fill_time": 1796284800,
+     "exit": 1.29553,
+     "exit_time": 1796288400,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.29712,
+     "poi_bottom": 1.29563,
+     "eq": 1.33876,
+     "key_tf": "1D",
+     "entry_tf": "1h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Daily candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Daily old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.33876)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 1H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|D1|2026-12-02T05:00:00+00:00|1",
+     "symbol": "GBPUSD",
+     "profile": "D1",
+     "side": "BUY",
+     "time": 1796187600,
+     "entry_type": "market",
+     "entry": 1.30194,
+     "sl": 1.30093,
+     "tp": 1.30553,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.30106,
+     "level_top": 1.30106,
+     "tap_time": 1796137200,
+     "lsc_time": 1796137200,
+     "sweep": 1.30103,
+     "expiry": null,
+     "crt_time": 1795989600,
+     "crt_high": 1.31047,
+     "crt_low": 1.30146,
+     "status": "lost",
+     "fill": 1.30206,
+     "fill_time": 1796187600,
+     "exit": 1.30093,
+     "exit_time": 1796229900,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.30362,
+     "poi_bottom": 1.30103,
+     "eq": 1.33876,
+     "key_tf": "1D",
+     "entry_tf": "1h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Daily candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Daily old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 1.33876)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 1H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-12-01T11:00:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796122800,
+     "entry_type": "limit",
+     "entry": 1.30849,
+     "sl": 1.30932,
+     "tp": 1.30544,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.30919,
+     "level_top": 1.30919,
+     "tap_time": 1796119200,
+     "lsc_time": 1796120100,
+     "sweep": 1.30922,
+     "expiry": 1796137200,
+     "crt_time": 1796104800,
+     "crt_high": 1.30833,
+     "crt_low": 1.30455,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.30922,
+     "poi_bottom": 1.30849,
+     "eq": 1.307455,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.30746)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-11-27T06:00:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1795759200,
+     "entry_type": "market",
+     "entry": 1.31252,
+     "sl": 1.31331,
+     "tp": 1.30959,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.3129,
+     "level_top": 1.3129,
+     "tap_time": 1795757400,
+     "lsc_time": 1795757400,
+     "sweep": 1.31321,
+     "expiry": null,
+     "crt_time": 1795730400,
+     "crt_high": 1.31148,
+     "crt_low": 1.30927,
+     "status": "lost",
+     "fill": 1.3125,
+     "fill_time": 1795759200,
+     "exit": 1.31331,
+     "exit_time": 1795777200,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.31321,
+     "poi_bottom": 1.31278,
+     "eq": 1.311085,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.31108)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "GBPUSD|H4|2026-11-27T03:30:00+00:00|-1",
+     "symbol": "GBPUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1795750200,
+     "entry_type": "limit",
+     "entry": 1.31237,
+     "sl": 1.31313,
+     "tp": 1.30953,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 1.31231,
+     "level_top": 1.31231,
+     "tap_time": 1795746600,
+     "lsc_time": 1795748400,
+     "sweep": 1.31303,
+     "expiry": 1795764600,
+     "crt_time": 1795730400,
+     "crt_high": 1.31148,
+     "crt_low": 1.30927,
+     "status": "lost",
+     "fill": 1.31237,
+     "fill_time": 1795750200,
+     "exit": 1.31313,
+     "exit_time": 1795757400,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 1.31303,
+     "poi_bottom": 1.31237,
+     "eq": 1.311085,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 1.31108)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "pip": 0.01,
+   "last_bar": 1798136100,
+   "price": 3638.365,
+   "structure": {
+    "4h": 1,
+    "1D": -1,
+    "1W": -1
+   },
+   "crt": [
+    {
+     "profile": "H4",
+     "entry_tf": "15min",
+     "tf": "4h",
+     "c1_time": 1798120800,
+     "c1_high": 3648.575,
+     "c1_low": 3627.185,
+     "c1_mid": 3637.88,
+     "c2_time": 1798135200,
+     "c2_high": 3639.135,
+     "c2_low": 3629.825,
+     "swept": [],
+     "lean": null
+    },
+    {
+     "profile": "D1",
+     "entry_tf": "1h",
+     "tf": "1D",
+     "c1_time": 1797976800,
+     "c1_high": 3626.15,
+     "c1_low": 3567.848,
+     "c1_mid": 3596.999,
+     "c2_time": 1798063200,
+     "c2_high": 3662.355,
+     "c2_low": 3606.465,
+     "swept": [
+      "high"
+     ],
+     "lean": "SELL"
+    },
+    {
+     "profile": "W1",
+     "entry_tf": "4h",
+     "tf": "1W",
+     "c1_time": 1797199200,
+     "c1_high": 3747.42,
+     "c1_low": 3613.457,
+     "c1_mid": 3680.4385,
+     "c2_time": 1797804000,
+     "c2_high": 3689.98,
+     "c2_low": 3567.695,
+     "swept": [
+      "low"
+     ],
+     "lean": "BUY"
+    }
+   ],
+   "forming": [],
+   "signals": [
+    {
+     "id": "XAUUSD|H4|2026-12-24T09:30:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1798104600,
+     "entry_type": "market",
+     "entry": 3655.195,
+     "sl": 3662.365,
+     "tp": 3632.485,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 3655.235,
+     "level_top": 3689.98,
+     "tap_time": 1798096500,
+     "lsc_time": 1798102800,
+     "sweep": 3662.355,
+     "expiry": null,
+     "crt_time": 1798077600,
+     "crt_high": 3650.225,
+     "crt_low": 3619.445,
+     "status": "won",
+     "fill": 3655.285,
+     "fill_time": 1798104600,
+     "exit": 3632.485,
+     "exit_time": 1798122600,
+     "r": 3.220339,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3662.355,
+     "poi_bottom": 3655.715,
+     "eq": 3647.095,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3647.1)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-24T07:15:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1798096500,
+     "entry_type": "limit",
+     "entry": 3652.445,
+     "sl": 3661.406,
+     "tp": 3624.362,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 3653.86,
+     "level_top": 3689.98,
+     "tap_time": 1798092000,
+     "lsc_time": 1798092900,
+     "sweep": 3661.396,
+     "expiry": 1798110900,
+     "crt_time": 1798077600,
+     "crt_high": 3650.225,
+     "crt_low": 3619.445,
+     "status": "lost",
+     "fill": 3652.445,
+     "fill_time": 1798096500,
+     "exit": 3661.406,
+     "exit_time": 1798102800,
+     "r": -1.0,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3661.396,
+     "poi_bottom": 3652.445,
+     "eq": 3647.095,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3647.1)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-21T01:30:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1797816600,
+     "entry_type": "limit",
+     "entry": 3685.175,
+     "sl": 3689.99,
+     "tp": 3669.53,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 3684.925,
+     "level_top": 3712.215,
+     "tap_time": 1797812100,
+     "lsc_time": 1797813900,
+     "sweep": 3689.98,
+     "expiry": 1797831000,
+     "crt_time": 1797616800,
+     "crt_high": 3663.325,
+     "crt_low": 3646.876,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3689.98,
+     "poi_bottom": 3685.175,
+     "eq": 3669.976,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3669.98)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-16T23:45:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1797464700,
+     "entry_type": "market",
+     "entry": 3664.445,
+     "sl": 3677.325,
+     "tp": 3624.605,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 3672.235,
+     "level_top": 3719.765,
+     "tap_time": 1797462900,
+     "lsc_time": 1797462900,
+     "sweep": 3677.315,
+     "expiry": null,
+     "crt_time": 1797444000,
+     "crt_high": 3660.555,
+     "crt_low": 3614.805,
+     "status": "lost",
+     "fill": 3664.495,
+     "fill_time": 1797464700,
+     "exit": 3677.325,
+     "exit_time": 1797472800,
+     "r": -1.0,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3677.315,
+     "poi_bottom": 3664.955,
+     "eq": 3680.4385,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3680.44)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|D1|2026-12-16T21:00:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "D1",
+     "side": "BUY",
+     "time": 1797454800,
+     "entry_type": "limit",
+     "entry": 3632.065,
+     "sl": 3613.447,
+     "tp": 3689.119,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3630.485,
+     "level_top": 3630.485,
+     "tap_time": 1797426000,
+     "lsc_time": 1797433200,
+     "sweep": 3613.457,
+     "expiry": 1797512400,
+     "crt_time": 1797285600,
+     "crt_high": 3726.495,
+     "crt_low": 3652.415,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "swing",
+     "poi_kind": "ltf_fvg",
+     "poi_top": 3632.065,
+     "poi_bottom": 3629.681,
+     "eq": 3640.25,
+     "key_tf": "1D",
+     "entry_tf": "1h",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: Daily candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a Daily old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3640.25)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 1H",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-16T14:00:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1797429600,
+     "entry_type": "limit",
+     "entry": 3639.848,
+     "sl": 3625.135,
+     "tp": 3685.187,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3641.201,
+     "level_top": 3641.201,
+     "tap_time": 1797426000,
+     "lsc_time": 1797427800,
+     "sweep": 3625.145,
+     "expiry": 1797444000,
+     "crt_time": 1797400800,
+     "crt_high": 3686.82,
+     "crt_low": 3647.729,
+     "status": "lost",
+     "fill": 3640.148,
+     "fill_time": 1797429600,
+     "exit": 3625.135,
+     "exit_time": 1797435000,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3639.848,
+     "poi_bottom": 3625.145,
+     "eq": 3689.455,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3689.45)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-11T04:45:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796964300,
+     "entry_type": "market",
+     "entry": 3652.355,
+     "sl": 3641.191,
+     "tp": 3687.047,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 3630.485,
+     "level_top": 3653.328,
+     "tap_time": 1796954400,
+     "lsc_time": 1796960700,
+     "sweep": 3641.201,
+     "expiry": null,
+     "crt_time": 1796940000,
+     "crt_high": 3689.955,
+     "crt_low": 3654.46,
+     "status": "won",
+     "fill": 3652.695,
+     "fill_time": 1796964300,
+     "exit": 3687.047,
+     "exit_time": 1796974200,
+     "r": 2.986092,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3646.525,
+     "poi_bottom": 3641.201,
+     "eq": 3785.895,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3785.89)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-10T17:45:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796924700,
+     "entry_type": "market",
+     "entry": 3732.265,
+     "sl": 3714.468,
+     "tp": 3786.856,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3755.86,
+     "level_top": 3755.86,
+     "tap_time": 1796914800,
+     "lsc_time": 1796922900,
+     "sweep": 3714.478,
+     "expiry": null,
+     "crt_time": 1796896800,
+     "crt_high": 3831.35,
+     "crt_low": 3760.195,
+     "status": "lost",
+     "fill": 3732.485,
+     "fill_time": 1796924700,
+     "exit": 3714.468,
+     "exit_time": 1796928300,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3729.045,
+     "poi_bottom": 3714.478,
+     "eq": 3785.895,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3785.89)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-08T22:00:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796767200,
+     "entry_type": "market",
+     "entry": 3758.685,
+     "sl": 3754.805,
+     "tp": 3771.525,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3756.885,
+     "level_top": 3756.885,
+     "tap_time": 1796764500,
+     "lsc_time": 1796765400,
+     "sweep": 3754.815,
+     "expiry": null,
+     "crt_time": 1796738400,
+     "crt_high": 3801.175,
+     "crt_low": 3766.425,
+     "status": "lost",
+     "fill": 3757.245,
+     "fill_time": 1796770800,
+     "exit": 3754.805,
+     "exit_time": 1796770800,
+     "r": -1.0,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3758.115,
+     "poi_bottom": 3754.815,
+     "eq": 3774.22,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3774.22)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-07T23:45:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796687100,
+     "entry_type": "limit",
+     "entry": 3791.659,
+     "sl": 3795.265,
+     "tp": 3779.641,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3788.898,
+     "level_top": 3788.898,
+     "tap_time": 1796684400,
+     "lsc_time": 1796685300,
+     "sweep": 3795.255,
+     "expiry": 1796701500,
+     "crt_time": 1796666400,
+     "crt_high": 3783.008,
+     "crt_low": 3750.105,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3795.255,
+     "poi_bottom": 3791.659,
+     "eq": 3785.105,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3785.11)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-07T09:45:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796636700,
+     "entry_type": "limit",
+     "entry": 3794.465,
+     "sl": 3797.665,
+     "tp": 3783.665,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 3763.445,
+     "level_top": 3822.945,
+     "tap_time": 1796630400,
+     "lsc_time": 1796633100,
+     "sweep": 3797.655,
+     "expiry": 1796651100,
+     "crt_time": 1796608800,
+     "crt_high": 3781.055,
+     "crt_low": 3753.005,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3797.655,
+     "poi_bottom": 3794.465,
+     "eq": 3650.945,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3650.95)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-04T08:15:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796372100,
+     "entry_type": "market",
+     "entry": 3637.675,
+     "sl": 3630.475,
+     "tp": 3660.475,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3637.615,
+     "level_top": 3637.615,
+     "tap_time": 1796367600,
+     "lsc_time": 1796370300,
+     "sweep": 3630.485,
+     "expiry": null,
+     "crt_time": 1796349600,
+     "crt_high": 3734.715,
+     "crt_low": 3643.805,
+     "status": "won",
+     "fill": 3637.995,
+     "fill_time": 1796372100,
+     "exit": 3660.475,
+     "exit_time": 1796391000,
+     "r": 2.989362,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3634.605,
+     "poi_bottom": 3630.485,
+     "eq": 3674.29,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old low key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3674.29)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-03T14:00:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796306400,
+     "entry_type": "market",
+     "entry": 3749.605,
+     "sl": 3777.965,
+     "tp": 3663.325,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3704.335,
+     "level_top": 3704.335,
+     "tap_time": 1796292000,
+     "lsc_time": 1796302800,
+     "sweep": 3777.955,
+     "expiry": null,
+     "crt_time": 1796277600,
+     "crt_high": 3700.868,
+     "crt_low": 3645.405,
+     "status": "won",
+     "fill": 3749.625,
+     "fill_time": 1796306400,
+     "exit": 3663.325,
+     "exit_time": 1796362200,
+     "r": 3.045166,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3777.955,
+     "poi_bottom": 3753.905,
+     "eq": 3650.945,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3650.95)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-02T11:15:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796210100,
+     "entry_type": "market",
+     "entry": 3627.965,
+     "sl": 3634.4,
+     "tp": 3607.46,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 3632.985,
+     "level_top": 3677.215,
+     "tap_time": 1796207400,
+     "lsc_time": 1796207400,
+     "sweep": 3634.39,
+     "expiry": null,
+     "crt_time": 1796191200,
+     "crt_high": 3628.648,
+     "crt_low": 3595.985,
+     "status": "lost",
+     "fill": 3627.945,
+     "fill_time": 1796210100,
+     "exit": 3634.4,
+     "exit_time": 1796210100,
+     "r": -1.0,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3634.39,
+     "poi_bottom": 3629.315,
+     "eq": 3637.48,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3637.48)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-02T04:00:00+00:00|1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "BUY",
+     "time": 1796184000,
+     "entry_type": "limit",
+     "entry": 3576.435,
+     "sl": 3570.615,
+     "tp": 3595.095,
+     "rr": 3.0,
+     "level_kind": "ms_ob",
+     "level_bottom": 3557.41,
+     "level_top": 3571.565,
+     "tap_time": 1796176800,
+     "lsc_time": 1796180400,
+     "sweep": 3570.625,
+     "expiry": 1796198400,
+     "crt_time": 1796162400,
+     "crt_high": 3610.315,
+     "crt_low": 3575.875,
+     "status": "cancelled",
+     "fill": null,
+     "fill_time": null,
+     "exit": null,
+     "exit_time": null,
+     "r": null,
+     "level_type": "ms_ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3576.435,
+     "poi_bottom": 3570.625,
+     "eq": 3565.37,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's low",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H Morning Star OB key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in discount (below the 50% line at 3565.37)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-12-01T05:15:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1796102100,
+     "entry_type": "market",
+     "entry": 3634.875,
+     "sl": 3642.889,
+     "tp": 3609.633,
+     "rr": 3.0,
+     "level_kind": "ob",
+     "level_bottom": 3608.435,
+     "level_top": 3661.028,
+     "tap_time": 1796096700,
+     "lsc_time": 1796100300,
+     "sweep": 3642.879,
+     "expiry": null,
+     "crt_time": 1796076000,
+     "crt_high": 3635.675,
+     "crt_low": 3589.465,
+     "status": "lost",
+     "fill": 3634.795,
+     "fill_time": 1796102100,
+     "exit": 3642.889,
+     "exit_time": 1796106600,
+     "r": -1.0,
+     "level_type": "ob",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3642.879,
+     "poi_bottom": 3641.385,
+     "eq": 3579.5,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H order block key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3579.5)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": "XAUUSD|H4|2026-11-27T10:00:00+00:00|-1",
+     "symbol": "XAUUSD",
+     "profile": "H4",
+     "side": "SELL",
+     "time": 1795773600,
+     "entry_type": "market",
+     "entry": 3673.745,
+     "sl": 3685.205,
+     "tp": 3638.165,
+     "rr": 3.0,
+     "level_kind": "swing",
+     "level_bottom": 3678.2,
+     "level_top": 3678.2,
+     "tap_time": 1795767300,
+     "lsc_time": 1795770000,
+     "sweep": 3685.195,
+     "expiry": null,
+     "crt_time": 1795744800,
+     "crt_high": 3666.528,
+     "crt_low": 3591.215,
+     "status": "won",
+     "fill": 3673.755,
+     "fill_time": 1795773600,
+     "exit": 3638.165,
+     "exit_time": 1795788000,
+     "r": 3.108297,
+     "level_type": "swing",
+     "poi_kind": "cisd_ob",
+     "poi_top": 3685.195,
+     "poi_bottom": 3677.485,
+     "eq": 3579.5,
+     "key_tf": "4h",
+     "entry_tf": "15min",
+     "model": "crt",
+     "checks": [
+      {
+       "label": "CRT: 4H candle swept the previous candle's high",
+       "ok": true
+      },
+      {
+       "label": "Price reached a 4H old high key level",
+       "ok": true
+      },
+      {
+       "label": "Key level is in premium (above the 50% line at 3579.5)",
+       "ok": true
+      },
+      {
+       "label": "CISD confirmed on 15m",
+       "ok": true
+      },
+      {
+       "label": "3R take-profit fits inside the CRT range",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
